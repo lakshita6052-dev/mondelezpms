@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6b2bd9">
+<title>Mondelēz · Performance Management (Academic Demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--g:#6b2bd9;--g2:#a874ff;--pink:#ff5fa2;--yel:#ffc93c;--mint:#3dd6b5;--choc:#5a3420;--bg:#fbf7ff;--p:#ffffff;--p2:#f6f0ff;--line:#efe6fb;--t:#22163a;--m:#7c6f95;--warn:#ffb020;--bad:#ff6b6b;--blue:#4c8dff;--r:22px;--sh:0 1px 2px rgba(60,20,120,.04),0 8px 30px rgba(80,30,160,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--t);font-size:14.5px;min-height:100vh;
+ background-image:radial-gradient(900px 500px at 100% -10%,#efe2ff 0,transparent 60%),radial-gradient(700px 400px at -10% 30%,#ffe3f0 0,transparent 60%),radial-gradient(600px 400px at 50% 110%,#fff1cc 0,transparent 60%);background-attachment:fixed}
+h1,h2,h3,.wm,.stat .n{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+::selection{background:var(--pink);color:#fff}
+.bgdeco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+@keyframes drift{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+.banner{position:relative;z-index:2;background:linear-gradient(90deg,#6b2bd9,#ff5fa2);color:#fff;font-size:12px;padding:7px 20px;text-align:center}
+.banner .pill{background:rgba(255,255,255,.22);color:#fff}
+header{display:flex;align-items:center;gap:18px;padding:12px 26px;position:sticky;top:0;z-index:20;background:rgba(251,247,255,.75);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(107,43,217,.08);flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center}.logo{cursor:pointer;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.logo:hover{transform:rotate(-8deg) scale(1.08)}
+.wm{font-weight:800;font-size:20px}.wm span{color:var(--g)}.sub{font-size:11px;color:var(--m)}
+nav{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--m);padding:9px 15px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;transition:all .25s cubic-bezier(.3,1.4,.5,1)}
+nav button:hover{background:#fff;color:var(--t);transform:translateY(-1px);box-shadow:var(--sh)}
+nav button.on{background:var(--t);color:#fff;box-shadow:0 6px 18px rgba(34,22,58,.25)}
+.ctrls{display:flex;gap:8px;align-items:center}
+.toggle{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--sh)}
+.toggle button{background:none;border:0;color:var(--m);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;transition:all .3s cubic-bezier(.3,1.5,.5,1)}
+.toggle button.on{background:linear-gradient(135deg,var(--g),var(--pink));color:#fff;box-shadow:0 4px 14px rgba(107,43,217,.35)}
+.iconbtn{background:#fff;border:0;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:16px;box-shadow:var(--sh)}
+select,input,textarea{background:#fff;border:1.5px solid var(--line);color:var(--t);border-radius:14px;padding:9px 12px;font:inherit;transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus,textarea:focus{outline:0;border-color:var(--g2);box-shadow:0 0 0 4px rgba(107,43,217,.12)}
+textarea{width:100%;min-height:70px;resize:vertical}input:disabled,select:disabled,textarea:disabled{background:#faf7fe;opacity:.7}
+input[type=range]{accent-color:var(--pink);padding:0;border:0}input[type=checkbox]{accent-color:var(--g);width:18px;height:18px}
+main{position:relative;z-index:1;padding:26px;max-width:1360px;margin:auto}
+.grid{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g2k{display:grid;gap:18px;grid-template-columns:420px 1fr;align-items:start}
+@media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g3,.g2,.g2k{grid-template-columns:1fr}}
+.card{background:var(--p);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid rgba(107,43,217,.06);transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(60,20,120,.04),0 18px 44px rgba(80,30,160,.14)}
+.card h3{margin:0 0 12px;font-size:17px}.card h4{margin:16px 0 6px;font-size:13px;color:var(--g);text-transform:uppercase;letter-spacing:.06em}
+.stat{position:relative;overflow:hidden}.stat .ico{font-size:28px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;margin-bottom:10px}
+.stat .n{font-size:36px;font-weight:800;line-height:1}.stat .l{color:var(--m);font-size:13px;margin-top:4px}
+.c1 .ico{background:#efe6ff}.c2 .ico{background:#fff4d1}.c3 .ico{background:#ffe3ef}.c4 .ico{background:#dcf8f1}
+.c1 .n{color:var(--g)}.c2 .n{color:#d99500}.c3 .n{color:var(--pink)}.c4 .n{color:#13a988}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;opacity:.35}
+.c1::after{background:#e6d7ff}.c2::after{background:#ffecb0}.c3::after{background:#ffd0e4}.c4::after{background:#c3f2e6}
+.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}.hero h1{margin:0;font-size:34px}.hero p{margin:6px 0 0;color:var(--m);max-width:720px}
+.bighero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:24px;padding:44px 46px;margin-bottom:24px;border-radius:32px;position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#2a1257 0%,#6b2bd9 55%,#ff5fa2 120%);color:#fff;box-shadow:0 30px 70px rgba(107,43,217,.35)}
+.bighero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 120%,rgba(255,201,60,.35),transparent 40%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='2' cy='2' r='1.5' fill='white' opacity='.12'/%3E%3C/svg%3E")}
+.bighero>*{position:relative}.bighero h1{font-size:48px;line-height:1.04;margin:10px 0 14px}
+.bighero h1 span{background:linear-gradient(90deg,#ffc93c,#ff9ecb,#ffc93c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.bighero p{color:rgba(255,255,255,.85);max-width:560px;margin:0 0 24px;font-size:15.5px}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.04em}
+.bighero .sec{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}.bighero .ghost{color:#fff}
+.art{position:relative;height:300px}.blob{position:absolute;inset:20px 30px;background:radial-gradient(circle at 40% 40%,rgba(255,255,255,.35),rgba(255,255,255,.05));border-radius:42% 58% 63% 37%/45% 41% 59% 55%;animation:morph 9s ease-in-out infinite}
+@keyframes morph{50%{border-radius:58% 42% 38% 62%/55% 61% 39% 45%;transform:rotate(8deg)}}
+.fl{position:absolute;filter:drop-shadow(0 14px 18px rgba(20,0,60,.35));animation:float 5s ease-in-out infinite}
+.f1{width:200px;left:22%;top:32%;animation-duration:6s;transform:rotate(-12deg)}.f2{width:96px;left:6%;top:8%;animation-delay:-1s}.f3{width:70px;right:6%;top:2%;animation-delay:-2s}.f4{width:110px;right:8%;bottom:4%;animation-delay:-3s}.f5{width:48px;left:10%;bottom:12%;animation-delay:-1.5s}
+.spr{position:absolute;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}.s1{left:50%;top:6%}.s2{left:2%;top:55%;animation-delay:-.8s}.s3{right:30%;bottom:6%;animation-delay:-1.6s}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -14px}}@keyframes twinkle{0%,100%{opacity:.3;scale:.8}50%{opacity:1;scale:1.2}}@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;vertical-align:middle}
+.pub{background:#e3edff;color:#2f6ae0}.demo{background:#fff1cc;color:#a86e00}.us{background:#e9e4ff;color:#5b3fd6}.in{background:#ffe6d6;color:#d4620f}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th,td{text-align:left;padding:11px 12px}th{color:var(--m);font-weight:600;font-size:12px}
+td{background:#fff}tr td:first-child{border-radius:14px 0 0 14px}tr td:last-child{border-radius:0 14px 14px 0}
+tr.click{cursor:pointer;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}tr.click td{transition:background .2s}tr.click:hover td{background:#f6f0ff}tr.click:hover{transform:scale(1.01)}
+.card table td{background:#fbf8ff}
+.av{width:38px;height:38px;border-radius:14px;display:inline-grid;place-items:center;font-weight:800;font-size:13px;color:#22163a;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.who{display:flex;gap:10px;align-items:center;font-weight:600}
+.orgwrap{overflow:auto;padding:24px 0 34px}
+.tree,.tree ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center}
+.tree ul{padding-top:24px;position:relative}.tree li{position:relative;padding:24px 7px 0;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:24px;border-top:2.5px solid #dccaf8}
+.tree li::after{right:auto;left:50%;border-left:2.5px solid #dccaf8}.tree li:only-child::before,.tree li:only-child::after{display:none}.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0 none}.tree li:last-child::before{border-right:2.5px solid #dccaf8;border-radius:0 14px 0 0}.tree li:first-child::after{border-radius:14px 0 0 0}
+.tree ul ul::before,.tree>li>ul::before{content:"";position:absolute;top:0;left:50%;border-left:2.5px solid #dccaf8;height:24px}
+.tree>li{padding-top:0}.tree>li::before,.tree>li::after{display:none}
+.node{background:#fff;border-radius:20px;padding:14px 12px;width:172px;text-align:center;cursor:pointer;box-shadow:var(--sh);border:2px solid transparent;transition:all .35s cubic-bezier(.3,1.5,.5,1);animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.node:hover{border-color:var(--g2);transform:translateY(-5px) rotate(-1deg);box-shadow:0 18px 40px rgba(107,43,217,.2)}
+.node .av{margin:0 auto 8px;width:46px;height:46px;font-size:15px}.node b{display:block;font-size:13px}.node small{color:var(--m);font-size:11px;display:block;line-height:1.35;margin-top:2px}
+.node.top{background:linear-gradient(135deg,#6b2bd9,#ff5fa2);color:#fff}.node.top small{color:rgba(255,255,255,.85)}.node.dim{opacity:.35;filter:grayscale(.6)}
+.tree ul .node{animation-delay:.12s}.tree ul ul .node{animation-delay:.24s}.tree ul ul ul .node{animation-delay:.36s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:6px;background:#fff;border-radius:999px;box-shadow:var(--sh);width:fit-content;max-width:100%}
+.tabs button{background:none;border:0;color:var(--m);padding:10px 16px;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;transition:all .3s cubic-bezier(.3,1.5,.5,1)}
+.tabs button:hover{color:var(--t);background:#f6f0ff}.tabs button.on{background:linear-gradient(135deg,var(--g),var(--pink));color:#fff;box-shadow:0 6px 16px rgba(107,43,217,.3)}
+.kpi{display:grid;grid-template-columns:1fr 60px 76px 90px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.bar{height:10px;background:#f3ecfd;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--pink));animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+button.pri,footer button,.btnlike{background:linear-gradient(135deg,var(--g),#8f4dff);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(107,43,217,.3);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+button.pri:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 26px rgba(107,43,217,.4)}
+button:active,.node:active,.candy:active,.mood:active,.lb:active,tr.click:active{transform:scale(.94)!important;transition-duration:.08s}
+button.sec{background:#fff;color:var(--t);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;font:inherit;font-weight:700;transition:all .25s cubic-bezier(.3,1.5,.5,1)}button.sec:hover{border-color:var(--g2);transform:translateY(-2px)}
+button.ghost{background:none;border:0;font:inherit;font-weight:700;cursor:pointer;padding:10px 12px}
+.big{padding:13px 22px!important;font-size:15px}
+.review{border-left:6px solid;border-image:linear-gradient(var(--g),var(--pink)) 1;border-radius:0 var(--r) var(--r) 0}
+.lbl{font-size:12px;color:var(--m);font-weight:600;display:block;margin:10px 0 5px}
+.note{background:linear-gradient(135deg,#f3ebff,#ffeef6);border-radius:16px;padding:12px 14px;color:#4a2f7a;font-size:13.5px;margin-top:10px}
+.split{display:flex;gap:4px;height:26px;border-radius:99px;overflow:hidden;margin-top:10px}.split div{display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;transition:flex .5s}
+ul.clean,ol.clean{margin:6px 0;padding-left:20px}ul.clean li,ol.clean li{margin:5px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--m)}.right{margin-left:auto}
+footer{position:relative;z-index:1;padding:22px;text-align:center;color:var(--m);margin-top:30px}footer button,.btnlike{margin:0 4px;padding:7px 14px;font-size:12px}
+svg text{fill:var(--m);font-size:10px;font-family:"DM Sans"}
+/* new widgets */
+.rings{display:flex;justify-content:space-around;gap:8px}.ringbox{position:relative;width:100px;text-align:center}.ring{width:100px;height:100px}
+.ringarc{animation:ringin 1.4s cubic-bezier(.2,.8,.2,1) both}@keyframes ringin{from{stroke-dashoffset:var(--c)}}
+.ringtxt{position:absolute;top:0;left:0;width:100px;height:100px;display:grid;place-content:center;line-height:1.1}.ringtxt b{font-family:"Bricolage Grotesque",sans-serif;font-size:20px}.ringtxt span{font-size:14px}
+.ringlbl{font-size:12px;color:var(--m);font-weight:600;margin-top:4px}
+.moods{display:flex;justify-content:space-between;gap:6px;margin:10px 0}
+.mood{flex:1;background:#f8f3ff;border:0;border-radius:18px;padding:10px 0 6px;font-size:28px;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.mood:hover{transform:translateY(-6px) scale(1.15) rotate(-6deg);background:#fff;box-shadow:var(--sh)}.mood small{display:block;font-size:11px;color:var(--m);font-weight:700}
+.moodbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#f3ecfd;margin:6px 0}.moodbar i{transition:flex .6s}
+.lb{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:16px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.5,.5,1)}.lb:hover{background:#f8f3ff;transform:translateX(4px)}
+.lb small{display:block;color:var(--m);font-size:11px}.medal{font-size:22px}.cnt{font-weight:800;color:var(--pink)}
+.hbar{display:grid;grid-template-columns:200px 1fr 28px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{background:#f8f3ff;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.tags span:hover{transform:rotate(-3deg) scale(1.06);background:#ffe9f3}
+.candies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.candy{background:#faf6ff;border:2px solid transparent;border-radius:18px;padding:10px 6px;cursor:pointer;font:inherit;text-align:center;transition:all .3s cubic-bezier(.3,1.6,.5,1)}
+.candy span{display:block;font-size:30px;transition:transform .4s cubic-bezier(.3,1.8,.5,1)}.candy b{display:block;font-size:12px}.candy small{color:var(--m);font-size:10.5px}
+.candy:hover span{transform:scale(1.25) rotate(-10deg)}.candy.on{border-color:var(--g);background:#fff;box-shadow:0 8px 20px rgba(107,43,217,.18)}
+.feed{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.kcard{display:flex;gap:14px;align-items:flex-start}.kbig{font-size:38px;width:62px;height:62px;display:grid;place-items:center;border-radius:20px;flex:none}
+.k-choco .kbig{background:#f3e5da}.k-cookie .kbig{background:#ece7e2}.k-star .kbig{background:#fff4cc}.k-rainbow .kbig{background:#ffe3f0}.k-power .kbig{background:#e5ecff}.k-sweet .kbig{background:#dcf8f1}
+.kcard p{margin:6px 0 10px}.kmeta{font-size:13.5px}.lnk{color:var(--g);cursor:pointer}
+.react{background:#f8f3ff;border:0;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}.react:hover{transform:scale(1.15)}.react small{font-weight:700;color:var(--m)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.badge{background:linear-gradient(135deg,#fff4d1,#ffe3ef);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.mini{background:#faf6ff;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+.sec .ripple,.mood .ripple,.candy .ripple,.react .ripple,nav .ripple,.tabs button:not(.on) .ripple,.node .ripple,.lb .ripple{background:rgba(107,43,217,.15)}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.burst{position:fixed;z-index:99;pointer-events:none;font-size:22px;animation:burst .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.4) rotate(40deg);opacity:0}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px) scale(.9);background:var(--t);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;transition:all .4s cubic-bezier(.3,1.6,.5,1);z-index:100;box-shadow:0 10px 30px rgba(34,22,58,.3)}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:98}
+/* page motion */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+main>*{animation:rise .7s cubic-bezier(.2,.9,.2,1) both}.grid>*{animation:rise .7s cubic-bezier(.2,.9,.2,1) both}
+.grid>*:nth-child(2){animation-delay:.07s}.grid>*:nth-child(3){animation-delay:.14s}.grid>*:nth-child(4){animation-delay:.21s}.feed>*{animation:rise .5s both}
+@media(max-width:700px){.bighero{grid-template-columns:1fr;padding:30px 24px}.bighero h1{font-size:34px}.art{height:220px}.hbar{grid-template-columns:120px 1fr 24px}header{padding:10px 14px}.kpi{grid-template-columns:1fr 46px 64px}.kpi .bar{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.orgwrap>.tree{width:max-content;min-width:100%;margin:0 auto;padding:0 20px}
+.zoombar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.orgwrap{cursor:grab;user-select:none}
+
+.bgdeco i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;animation:wander 26s ease-in-out infinite}
+.bgdeco i:nth-child(1){width:420px;height:420px;background:#d9c2ff;left:-120px;top:20%}.bgdeco i:nth-child(2){width:360px;height:360px;background:#ffc6dd;right:-100px;top:45%;animation-delay:-9s}.bgdeco i:nth-child(3){width:300px;height:300px;background:#ffe5a8;left:40%;bottom:-120px;animation-delay:-17s}
+@keyframes wander{50%{transform:translate(60px,-50px) scale(1.1)}}
+.ic{vertical-align:-3px;flex:none}nav button,.tabs button,button.pri,button.sec,button.ghost{display:inline-flex;align-items:center;gap:7px}
+.stat .ico{color:inherit}.c1 .ico{color:#6b2bd9}.c2 .ico{color:#d99500}.c3 .ico{color:#e23f86}.c4 .ico{color:#13a988}
+.candy span{width:46px;height:46px;margin:0 auto 4px}.candy span svg,.kbig svg{width:100%;height:100%}.kbig{padding:10px}
+.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#f1ebfa;color:var(--m)}
+.medal.m0{background:#ffd75e;color:#6b4a00}.medal.m1{background:#dfe3ea;color:#4a5568}.medal.m2{background:#f2c39b;color:#7a4115}
+.mood{font-size:12.5px;font-weight:700;color:var(--t);padding:12px 0 8px}.mood small{margin-top:2px}.mood .dot{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 6px}
+.d0{background:#ff6b6b}.d1{background:#ffa94d}.d2{background:#ffd43b}.d3{background:#8ce99a}.d4{background:#3dd6b5}
+.mood:hover{transform:translateY(-4px)}
+.react{display:inline-flex;align-items:center;gap:5px;color:var(--m)}.react:hover{color:var(--pink)}
+.badge{display:inline-flex;align-items:center;gap:5px;color:#5a3a12}
+.mini{display:flex;align-items:center;gap:10px}.mini .tr{width:28px;height:28px;flex:none}.mini .tr svg{width:100%;height:100%}
+.burst{width:9px;height:9px;border-radius:50%}
+.wm{font-size:22px;color:var(--g)}
+.iconbtn{display:grid;place-items:center;color:var(--t)}
+
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}@media(max-width:900px){.methods{grid-template-columns:1fr}}
+.method{display:flex;gap:14px;background:#faf6ff;border-radius:18px;padding:14px 16px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.method:hover{transform:translateY(-3px);background:#fff;box-shadow:var(--sh)}
+.mnum{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--g),var(--pink));color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.method p{margin:4px 0 8px;color:var(--m);font-size:13.5px}.method a{font-size:12px;color:var(--g);text-decoration:none;font-weight:600;display:inline-flex;gap:5px;align-items:center}.method a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="bgdeco" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="banner">Academic demo, not affiliated with Mondelēz International. <span class="pill pub">Public</span> names come from public pages; <span class="pill demo">Demo</span> people and all performance data are fictional.</div>
+<header>
+  <div class="brand">
+    <div class="logo" id="logoBox" title="Tap to upload your logo"><svg viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="12" fill="#6b2bd9"/><path d="M10 28V13l10 9 10-9v15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+    <div><div class="wm">Mondelēz</div><div class="sub">Performance Management</div></div>
+  </div>
+  <nav id="nav">
+    <button data-v="overview" class="on"><span data-ic="home"></span>Home</button>
+    <button data-v="kudos"><span data-ic="gift"></span>Kudos</button>
+    <button data-v="org"><span data-ic="org"></span>Org chart</button>
+    <button data-v="dir"><span data-ic="search"></span>People</button>
+    <button data-v="ws"><span data-ic="target"></span>Workspace</button>
+    <button data-v="guide"><span data-ic="book"></span>Guide</button>
+  </nav>
+  <div class="ctrls">
+    <div class="toggle" id="regionToggle"><button data-r="US" class="on">US</button><button data-r="IN">India</button></div>
+    <select id="role" title="Signed-in role"><option value="admin">Admin</option><option value="manager">Manager</option><option value="employee">Employee</option></select>
+    <button id="snd" class="iconbtn" title="Sound & haptics"></button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+<footer>Saved in this browser. <button id="exp">Export JSON</button> <label class="btnlike">Import JSON<input type="file" id="imp" accept=".json" hidden></label> <button id="reset">Reset demo data</button> <button id="logoReset">Remove custom logo</button><input type="file" id="logoIn" accept="image/*" hidden></footer>
+<script>// "public:true" = name/title from Mondelēz International public pages / press releases (checked 30 Nov 2026; verify before use).
+// Everyone else is FICTIONAL DEMO DATA for academic use.
+window.SEED = {
+  // Put your logo (e.g. logo.png) next to index.html, or upload it from the dashboard header.
+  logoUrl: "logo.png",
+  people: [
+    {id:"ceo", name:"Dirk Van de Put", title:"Chair & Chief Executive Officer", unit:"Office of the CEO", family:"exec", region:"US", manager:null, public:true},
+    {id:"coo", name:"Luca Zaramella", title:"EVP & Chief Operating Officer", unit:"Commercial Operations", family:"exec", region:"US", manager:"ceo", public:true},
+    {id:"cfo", name:"Amit Banati", title:"EVP & Chief Financial Officer", unit:"Finance", family:"fin", region:"US", manager:"ceo", public:true},
+    {id:"bt", name:"Mary E. Barnard", title:"EVP, Business Transformation", unit:"Business Transformation", family:"exec", region:"US", manager:"ceo", public:true},
+    {id:"hr", name:"Demo: Rebecca Holt", title:"EVP & Chief People Officer (demo)", unit:"Human Resources", family:"hr", region:"US", manager:"ceo"},
+    {id:"na", name:"Demo: Michael Grant", title:"President, North America (demo)", unit:"North America", family:"exec", region:"US", manager:"coo"},
+    {id:"amea", name:"Demo: Sophia Tan", title:"President, AMEA (demo)", unit:"AMEA", family:"exec", region:"IN", manager:"coo", note:"Regional HQ in Singapore; shown under India view"},
+    {id:"india", name:"Samir Jain", title:"President, Mondelez India", unit:"Mondelez India", family:"exec", region:"IN", manager:"amea", public:true},
+    {id:"vpm", name:"Vinay Subramanyam", title:"Vice President – Marketing, India", unit:"Mondelez India", family:"mkt", region:"IN", manager:"india", public:true},
+    {id:"choc", name:"Ankit Desai", title:"Senior Director – Marketing (Chocolates), India", unit:"Mondelez India", family:"mkt", region:"IN", manager:"vpm", public:true},
+    {id:"sc", name:"Demo: Anil Reddy", title:"Head of Supply Chain, India (demo)", unit:"Mondelez India", family:"mfg", region:"IN", manager:"india"},
+    // demo staff
+    {id:"e1", name:"Demo: Rakesh Yadav", title:"Sales Officer, General Trade (Lucknow)", unit:"Mondelez India", family:"sales", region:"IN", manager:"india"},
+    {id:"e2", name:"Demo: Priyanka Shah", title:"Key Account Manager, Modern Trade & Quick Commerce", unit:"Mondelez India", family:"sales", region:"IN", manager:"india"},
+    {id:"e3", name:"Demo: Aarav Menon", title:"Brand Manager, Cadbury Dairy Milk", unit:"Mondelez India", family:"mkt", region:"IN", manager:"choc"},
+    {id:"e4", name:"Demo: Neha Joshi", title:"Brand Manager, Bournvita", unit:"Mondelez India", family:"mkt", region:"IN", manager:"vpm"},
+    {id:"e5", name:"Demo: Suresh Kumar", title:"Plant Manager, Sri City", unit:"Mondelez India", family:"mfg", region:"IN", manager:"sc"},
+    {id:"e6", name:"Demo: Divya Iyer", title:"Food Safety & Quality Lead", unit:"Mondelez India", family:"qa", region:"IN", manager:"sc"},
+    {id:"e7", name:"Demo: Rohit Banerjee", title:"Food Scientist, R&D (Mumbai TC)", unit:"Mondelez India", family:"rnd", region:"IN", manager:"india"},
+    {id:"e8", name:"Demo: Ananya Gupta", title:"HR Business Partner, India", unit:"Human Resources", family:"hr", region:"IN", manager:"hr"},
+    {id:"e9", name:"Demo: Jason Miller", title:"Customer Business Manager, Walmart", unit:"North America", family:"sales", region:"US", manager:"na"},
+    {id:"e10", name:"Demo: Ashley Turner", title:"Brand Manager, Oreo US", unit:"North America", family:"mkt", region:"US", manager:"na"},
+    {id:"e11", name:"Demo: Kevin Rodriguez", title:"Bakery Operations Manager, Richmond VA", unit:"North America", family:"mfg", region:"US", manager:"na"},
+    {id:"e12", name:"Demo: Laura Nguyen", title:"Quality & Food Safety Manager", unit:"North America", family:"qa", region:"US", manager:"na"},
+    {id:"e13", name:"Demo: Dr. Brian Foster", title:"Principal Scientist, Snacking R&D (NJ)", unit:"North America", family:"rnd", region:"US", manager:"na"},
+    {id:"e14", name:"Demo: Hannah Price", title:"Talent Development Lead", unit:"Human Resources", family:"hr", region:"US", manager:"hr"},
+    {id:"e15", name:"Demo: Daniel Wright", title:"FP&A Manager, North America", unit:"Finance", family:"fin", region:"US", manager:"cfo"},
+    {id:"e16", name:"Demo: Karan Malhotra", title:"Finance Business Partner, India", unit:"Finance", family:"fin", region:"IN", manager:"cfo"},
+  ],
+  families: {
+    exec:{label:"Executive Leadership", purpose:"Set strategy, allocate resources and be accountable for business or regional results.",
+      duties:["Set strategy and annual plan","Lead senior team and succession","Manage portfolio, M&A and pricing","Own food safety, ethics and sustainability culture"],
+      skills:["Strategic thinking","Brand & portfolio management","Stakeholder management","Change leadership"],
+      kpis:[["Organic net revenue growth",25],["Adjusted gross / operating margin",20],["Market share in core categories",20],["Sustainability (cocoa, packaging) targets",10],["Leadership bench",15],["Engagement score",10]]},
+    sales:{label:"Sales & Customer Development", purpose:"Grow distribution and sales across general trade, modern trade and e-commerce.",
+      duties:["Distributor and retailer management","Joint business plans with key accounts","Perfect Store execution (availability, visibility)","Trade-spend management"],
+      skills:["Negotiation","Retail execution","Data/analytics","Relationship building"],
+      kpis:[["Sales vs target",30],["Numeric/weighted distribution",20],["Perfect Store score",15],["Trade-spend ROI",15],["Collections / DSO",10],["Customer satisfaction",10]]},
+    mkt:{label:"Marketing & Brand Management", purpose:"Build iconic brands and drive category growth.",
+      duties:["Brand plans and positioning","Campaigns and media","Innovation and launches","Consumer insight"],
+      skills:["Brand strategy","Consumer insight","Digital marketing","P&L management"],
+      kpis:[["Brand revenue growth",25],["Market share",20],["Brand health / equity",15],["Innovation share of sales",15],["Marketing ROI",15],["Responsible marketing compliance",10]]},
+    rnd:{label:"R&D / Food Science", purpose:"Create and improve products that taste great and meet nutrition, cost and sustainability goals.",
+      duties:["Product development and reformulation","Pilot and scale-up trials","Shelf-life and sensory testing","Packaging innovation"],
+      skills:["Food science","Sensory science","Project management","Regulatory labelling"],
+      kpis:[["Projects launched on time",25],["Consumer test wins",20],["Cost savings from reformulation",15],["Nutrition/sustainability targets met",15],["Patents / innovations",15],["Cross-functional feedback",10]]},
+    mfg:{label:"Manufacturing & Supply Chain", purpose:"Make and deliver products safely, on time and at the right cost.",
+      duties:["Production planning and execution","Safety and hygiene on the line","Cost and productivity (TPM / lean)","Logistics and inventory"],
+      skills:["Lean / TPM","Planning","Safety leadership","People management"],
+      kpis:[["Case fill rate / OTIF",25],["OEE / line efficiency",20],["Conversion cost per tonne",15],["Safety (TRIR / LTIs)",15],["Waste & energy reduction",15],["Inventory days",10]]},
+    qa:{label:"Quality & Food Safety", purpose:"Ensure every product is safe and meets quality standards.",
+      duties:["HACCP and food-safety systems","Audits (internal, regulator, customer)","Complaint and incident management","Supplier quality"],
+      skills:["HACCP / FSSC 22000","Root-cause analysis","Auditing","Regulatory knowledge"],
+      kpis:[["Food-safety incidents / recalls",30],["Consumer complaints per million",20],["Audit scores",20],["CAPA closure on time",15],["Supplier quality",15]]},
+    hr:{label:"Human Resources", purpose:"Attract, grow and keep talent with fair people processes.",
+      duties:["Hiring (incl. frontline & sales)","Performance & reward cycles","Employee and industrial relations","Learning & DEI programmes"],
+      skills:["Labour law","Coaching","People analytics","Change management"],
+      kpis:[["Regretted attrition",25],["Time-to-fill",15],["Engagement score",20],["Review completion",15],["Learning hours",15],["Grievances in SLA",10]]},
+    fin:{label:"Finance", purpose:"Plan, report and control financial performance.",
+      duties:["Budgets and forecasts","Close and reporting","Pricing and margin analysis","Business partnering"],
+      skills:["Financial modelling","US GAAP / Ind AS","Controls","Communication"],
+      kpis:[["Forecast accuracy",25],["Close on time",20],["Margin improvement delivered",20],["Audit findings",15],["Working capital",10],["Partnering",10]]}
+  },
+  context: {
+    US:{label:"Mondelēz US", currency:"USD",
+      roleNote:"Mondelēz is headquartered in Chicago; North America runs bakeries and plants for brands like Oreo, Ritz and Clif. Roles emphasise individual accountability, data-driven results and food safety (FDA FSMA). Employment is generally at-will; some plant roles are unionised, so check collective agreements.",
+      kpiAdj:["Weight key-account results (Walmart, Costco, e-commerce)","Food safety and OSHA safety non-negotiable for plant roles","Individual stretch goals","Document clearly for legal defensibility"],
+      assess:"Direct, candid feedback is expected. Calibrate across teams; for union roles follow the collective agreement.",
+      review:["Employee self-review first, then two-way discussion","Use specific examples and data","Agree measurable goals for next period","Record in writing within 48 hours"],
+      rewards:["Base salary + annual incentive","Long-term incentives (stock) for managers","401(k) match and health benefits","Spot awards and peer recognition","Public praise in team meetings","Product discounts and well-being benefits"],
+      culture:"Low power distance and individualist: public individual recognition works well; pay-transparency laws apply in several states.",
+      factors:["Cocoa / commodity price spike","Retailer pricing dispute or delisting","Plant downtime / labour action","Recall or food-safety incident","Freight or logistics disruption","Weather affecting demand","Approved leave (FMLA, parental)","Team reorganisation","Other"]},
+    IN:{label:"Mondelēz India", currency:"INR",
+      roleNote:"Mondelez India (formerly Cadbury India, HQ Mumbai; plants include Sri City, Thane, Induri and Baddi) sells through a huge general-trade network plus modern trade and quick commerce. Comply with Indian labour codes, Factories Act, FSSAI rules, Maternity Benefit Act and POSH Act.",
+      kpiAdj:["Weight rural/GT distribution and Perfect Store for sales","Factor in festival seasonality (Diwali, Rakhi gifting)","Recognise team results and collaboration","Track attrition in sales and plant roles"],
+      assess:"Higher power distance: staff may not self-promote or disagree openly. Ask directly, use 1:1s and 360° input, avoid surprises at year-end.",
+      review:["Start with relationship and appreciation","Invite input explicitly; silence is not agreement","Discuss career growth and promotion timelines","Link to the April appraisal / CTC cycle"],
+      rewards:["CTC revision (fixed + variable)","Sales contests, incentives and trips","Festival celebrations and family-inclusive events","Awards and certificates from senior leaders","Sponsored learning and global assignments","Health insurance covering parents"],
+      culture:"Relationship-oriented and collectivist: team recognition and praise from senior leaders matter; titles and promotions carry social weight; family considerations affect transfers.",
+      factors:["Cocoa / sugar / milk price increase","Summer heat (chocolate melt, low demand)","Monsoon or flood disruption","Distributor or stockist issue","Quick-commerce price war","Plant or regulatory (FSSAI) issue","Approved leave (maternity, medical)","Territory change / reorganisation","Other"]}
+  },
+  assessmentTools:[
+    ["Goals aligned to the Strategic Plan","Annual objectives cascade from the company's Strategic Plan and organisational priorities, and each person is assessed against them (a management-by-objectives approach).","Mondelēz, Culture & Talent Development page","https://www.mondelezinternational.com/snacking-made-right/culture-and-talent-development/"],
+    ["Ongoing feedback conversations","Feedback is treated as a driver of both performance and career development, not a once-a-year event. Employees report getting useful feedback roughly monthly.","Mondelēz Culture & Talent Development page; Comparably employee survey","https://www.comparably.com/companies/mondelez-international/studies/feedback"],
+    ["Individual performance rating","Annual bonuses combine a business/financial performance rating with an individual performance rating. This is confirmed for executives (2020 plan: 80% financial rating); how it applies to other staff is not public.","Mondelēz proxy statements (Annual Incentive Plan)","https://www.sec.gov/Archives/edgar/data/1103982/000130817921000177/lmdlz2021_def14a.htm"],
+    ["Talent and succession reviews","Strategic positions are reviewed regularly to identify internal successors; about 70% of senior roles are filled internally.","Mondelēz 10-K (Human Capital); Culture & Talent Development page","https://www.sec.gov/Archives/edgar/data/1103982/000110398221000004/mdlz-20201231.htm"],
+    ["Competency gap assessment","Job skill sets are evaluated to find competency gaps, which feed into individual development plans.","Mondelēz 10-K (Human Capital)","https://www.sec.gov/Archives/edgar/data/1103982/000110398221000004/mdlz-20201231.htm"],
+    ["Employee engagement survey","Regular, confidential global surveys; results drive action plans at global, regional and manager level.","Mondelēz Culture & Talent Development page","https://www.mondelezinternational.com/snacking-made-right/culture-and-talent-development/"],
+    ["Values-based behaviours","Expected behaviours follow the company values: Love Our Consumers and Brands, Grow Every Day, Do What's Right.","Mondelēz values (as reported on Built In)","https://builtin.com/company/mondelez-international/faq/culture-values"]
+  ],
+  notConfirmed:["360° feedback","OKRs","BARS","Critical incident method","Forced ranking"]
+};
+</script>
+<script>const ICONS={
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+cloud:'<path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/><path d="M16 14v6M8 14v6M12 16v6"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+thumb:'<path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4-8a3 3 0 0 1 4 3.9z"/>',
+trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/>',
+message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+org:'<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+compass:'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
+hand:'<path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+cross:'<circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/>',
+send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.3 1.4 2.8 2.5 2.8z"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+vol:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+mute:'<path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/>',
+globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>'
+};
+const I=(n,s)=>`<svg class="ic" width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
+window.I=I;
+// Illustrated treats for kudos (not emoji)
+const TREAT={
+choco:'<svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="5" fill="#5a3420"/><g fill="#7a4a2a"><rect x="12" y="10" width="10" height="9" rx="2"/><rect x="26" y="10" width="10" height="9" rx="2"/><rect x="12" y="21" width="10" height="9" rx="2"/><rect x="26" y="21" width="10" height="9" rx="2"/></g><path d="M8 30h32v7a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z" fill="#6b2bd9"/></svg>',
+cookie:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#2b1a12"/><circle cx="24" cy="24" r="14" fill="#f6ecdc"/><circle cx="24" cy="24" r="11" fill="#2b1a12"/><g fill="#4a2d1f"><circle cx="20" cy="20" r="1.6"/><circle cx="28" cy="21" r="1.6"/><circle cx="23" cy="28" r="1.6"/></g></svg>',
+star:'<svg viewBox="0 0 48 48"><path d="m24 5 5.6 11.6 12.6 1.8-9.1 8.9 2.2 12.6L24 34l-11.3 5.9 2.2-12.6-9.1-8.9 12.6-1.8z" fill="#ffc93c" stroke="#f0a800" stroke-width="2" stroke-linejoin="round"/></svg>',
+rainbow:'<svg viewBox="0 0 48 48"><rect x="22" y="26" width="4" height="18" rx="2" fill="#e9dcf9"/><circle cx="24" cy="18" r="14" fill="#ff5fa2"/><path d="M24 18m-9 0a9 9 0 1 0 18 0a6 6 0 1 0-12 0a3 3 0 1 0 6 0" fill="none" stroke="#fff" stroke-width="2.5"/></svg>',
+power:'<svg viewBox="0 0 48 48"><rect x="12" y="8" width="24" height="34" rx="6" fill="#e9531d"/><rect x="12" y="8" width="24" height="9" rx="4" fill="#ffc93c"/><text x="24" y="33" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">MALT</text></svg>',
+sweet:'<svg viewBox="0 0 48 48"><path d="M6 24 14 16v16zM42 24l-8-8v16z" fill="#3dd6b5"/><ellipse cx="24" cy="24" rx="12" ry="10" fill="#3dd6b5"/><ellipse cx="20" cy="20" rx="4" ry="2" fill="#bdf5e8"/></svg>'};
+window.TREAT=TREAT;
+// Micro-interactions: haptics, pop sounds, ripples, confetti, toasts, emoji bursts.
+(function(){
+  let on=true;try{on=localStorage.getItem("md_fx")!=="off"}catch(e){}
+  let ac=null;
+  function pop(freq){if(!on)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(freq||620,ac.currentTime);o.frequency.exponentialRampToValueAtTime((freq||620)*1.6,ac.currentTime+.06);g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}catch(e){}}
+  function buzz(ms){if(on&&navigator.vibrate)try{navigator.vibrate(ms||8)}catch(e){}}
+  const tap="button,.node,tr.click,.lb,.candy,.mood,.react,.btnlike,[data-open]";
+  document.addEventListener("pointerdown",e=>{const t=e.target.closest(tap);if(!t)return;buzz(8);pop(t.classList.contains("pri")?520:700);
+    const r=t.getBoundingClientRect(),s=document.createElement("span");s.className="ripple";const d=Math.max(r.width,r.height);
+    s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+    if(getComputedStyle(t).position==="static")t.style.position="relative";t.style.overflow="hidden";t.appendChild(s);setTimeout(()=>s.remove(),600)},{passive:true});
+  document.addEventListener("change",e=>{if(e.target.closest("#app")){buzz([6,30,6]);toast("Changes saved")}});
+  let tt;function toast(m){const el=document.getElementById("toast");if(!el)return;el.textContent=m;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),1600)}
+  function burst(el,emoji){const r=el.getBoundingClientRect();for(let i=0;i<8;i++){const s=document.createElement("span");s.className="burst";s.style.background=["#6b2bd9","#ff5fa2","#ffc93c","#3dd6b5"][i%4];
+    s.style.left=r.left+r.width/2+"px";s.style.top=r.top+r.height/2+"px";s.style.setProperty("--dx",(Math.random()*160-80)+"px");s.style.setProperty("--dy",(-60-Math.random()*90)+"px");
+    document.body.appendChild(s);setTimeout(()=>s.remove(),900)}buzz(15)}
+  function confetti(){const c=document.getElementById("confetti");if(!c)return;const x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+    const cols=["#6b2bd9","#ff5fa2","#ffc93c","#3dd6b5","#5a3420","#c9a7ff"];const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*16,vy:-Math.random()*16-6,s:4+Math.random()*6,c:cols[Math.random()*6|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));
+    let f=0;buzz([20,40,20]);pop(880);(function loop(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.6);x.restore()});if(++f<110)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})()}
+  window.fx={toast,burst,confetti,buzz,pop};
+  document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("snd");if(!b)return;const u=()=>b.innerHTML=I(on?"vol":"mute");document.querySelectorAll("[data-ic]").forEach(s=>s.outerHTML=I(s.dataset.ic,16));u();b.onclick=()=>{on=!on;try{localStorage.setItem("md_fx",on?"on":"off")}catch(e){}u();toast(on?"Sound & haptics on":"Sound & haptics off")}});
+})();
+</script>
+<script>(function(){
+const KEY="mdpms_v2";
+const S=window.SEED;
+let st=load();
+let orgZoom=.85,view="overview", region=st.region||"US", sel=st.sel||"e1", wtab=0, q="", fUnit="", fReg="";
+
+/* ---------- storage ---------- */
+function rnd(seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))%9973;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+function seedRecord(p){
+  if(p.public||p.board) return {kpi:{},reviews:blankReviews(p),rewards:[],idp:[],mentor:{mentor:"",needs:"",objectives:"",kpis:""},noData:true};
+  const r=rnd(p.id), fam=S.families[p.family], ctx=S.context[p.region];
+  const kpi={};fam.kpis.forEach(k=>kpi[k[0]]=+(2.8+r()*2).toFixed(1));
+  const reviews=blankReviews(p).map((v,i)=>{
+    if(i>4) return v; // last cycle open
+    const o=+(2.8+r()*2).toFixed(1), b=+(3+r()*1.8).toFixed(1), hasF=r()>.55;
+    return {...v,factors:hasF?[ctx.factors[Math.floor(r()*(ctx.factors.length-1))]]:[],empComment:hasF?"Sample: an external issue delayed part of my deliverables this period.":"Sample: on track with planned goals.",
+      outcome:o,behaviour:b,ext:hasF?Math.round(10+r()*25):0,verified:hasF,mgrComment:"Sample manager note (demo data).",status:"Closed"};
+  });
+  return {kpi,reviews,
+    rewards:[{type:p.region==="IN"?"Spot award + certificate from MD":"Spot award",date:"2026-08",note:"Demo entry"}],
+    idp:[{goal:"Build skill: "+fam.skills[0],action:"Course + stretch project",by:"2027-03",status:"In progress",progress:40},{goal:"Lead a cross-team initiative",action:"Shadow lead, then own one workstream",by:"2027-06",status:"Planned",progress:10}],
+    mentor:{mentor:p.manager==="ceo"?"hr":"e14",needs:"Visibility with senior stakeholders; "+fam.skills[1],objectives:"Prepare for next-level role within 18 months",kpis:"Monthly 1:1 held; 2 stretch assignments; mentor feedback ≥4/5"}};
+}
+function blankReviews(){return ["Jan–Feb","Mar–Apr","May–Jun","Jul–Aug","Sep–Oct","Nov–Dec"].map(p=>({period:p,factors:[],empComment:"",outcome:"",behaviour:"",ext:0,verified:false,mgrComment:"",status:"Open"}))}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!d||!d.people)d=fresh();d.kudos=d.kudos||seedKudos();d.pulse=d.pulse||{};return d}
+function seedKudos(){return [{from:"e3",to:"e1",candy:"power",msg:"Sample: 120% of target in Lucknow during Rakhi season.",date:"2026-08-20",re:{"star":4,"like":3}},{from:"e10",to:"e9",candy:"cookie",msg:"Sample: genius end-cap idea that got us extra Oreo shelf space.",date:"2026-09-14",re:{"love":2}},{from:"e8",to:"e6",candy:"star",msg:"Sample: flawless FSSAI audit prep. Zero observations.",date:"2026-10-02",re:{"like":6}},{from:"e14",to:"e12",candy:"sweet",msg:"Sample: helped three teams fix their HACCP docs this week.",date:"2026-10-28",re:{"love":3,"like":1}},{from:"e2",to:"e3",candy:"rainbow",msg:"Sample: the Dairy Milk Diwali campaign concept was outstanding.",date:"2026-11-12",re:{"star":5}}]}
+function fresh(){const people=JSON.parse(JSON.stringify(S.people));const rec={};people.forEach(p=>rec[p.id]=seedRecord(p));return{people,rec,region:"US",kudos:seedKudos(),pulse:{}}}
+function save(){st.region=region;st.sel=sel;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const P=id=>st.people.find(p=>p.id===id), R=id=>st.rec[id];
+const role=()=>document.getElementById("role").value;
+const canMgr=()=>role()!=="employee";
+const ini=n=>n.replace("Demo: ","").split(" ").map(w=>w[0]).slice(0,2).join("");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tag=p=>(p.public||p.board)?'<span class="pill pub">Public</span>':'<span class="pill demo">Demo</span>';
+const rtag=p=>`<span class="pill ${p.region==="IN"?"in":"us"}">${p.region==="IN"?"India":"US"}</span>`;
+const avColor=p=>({exec:"#7b3fe4",hw:"#4cc3ff",sw:"#b18cff",research:"#ff8fb1",pm:"#ffd166",sales:"#5ee6b0",ops:"#ffa94d",legal:"#c9d1c0",hr:"#ff7a7a",fin:"#8be9fd"}[p.family]);
+const av=p=>`<span class="av" style="background:${avColor(p)}">${ini(p.name)}</span>`;
+const score=v=>v.outcome===""||v.behaviour===""?null:+(v.outcome*(1-(v.verified?v.ext:0)/100)+v.behaviour*((v.verified?v.ext:0)/100)).toFixed(2);
+
+/* ---------- views ---------- */
+function render(){
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  document.querySelectorAll("#regionToggle button").forEach(b=>b.classList.toggle("on",b.dataset.r===region));
+  const a=document.getElementById("app");
+  a.innerHTML={overview,org,dir,ws,guide,kudos}[view]();
+  bind(a);save();countUp(a);window.scrollTo({top:0,behavior:"smooth"});
+}
+const CANDY=[["choco","choco","Team Player","Lifts everyone up"],["cookie","cookie","Smart Thinker","A clever idea"],["star","star","Star Performer","Above & beyond"],["rainbow","rainbow","Creative Spark","Fresh thinking"],["power","power","Power Up","Grit & hustle"],["sweet","sweet","Sweet Helper","Always helpful"]];
+const candy=k=>CANDY.find(c=>c[0]===k)||CANDY[0];
+function ring(pct,label,col,emoji){const r=42,c=2*Math.PI*r,o=c*(1-Math.max(0,Math.min(1,pct)));
+  return `<div class="ringbox"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="${r}" stroke="#f1e9fc" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="${r}" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 50 50)" class="ringarc" style="--c:${c}"/></svg><div class="ringtxt"><b>${Math.round(pct*100)}%</b><span>${emoji}</span></div><div class="ringlbl">${label}</div></div>`}
+function heroArt(){return `<div class="art"><div class="blob"></div>
+ <svg class="fl f1" viewBox="0 0 120 80"><rect x="4" y="10" width="112" height="60" rx="10" fill="#5a3420"/>${[0,1,2,3].map(i=>[0,1].map(j=>`<rect x="${12+i*26}" y="${17+j*25}" width="22" height="21" rx="4" fill="#7a4a2a"/>`).join("")).join("")}<rect x="60" y="6" width="58" height="68" rx="8" fill="#6b2bd9"/><text x="89" y="45" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">PMS</text></svg>
+ <svg class="fl f2" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#2b1a12"/><circle cx="40" cy="40" r="27" fill="#fff6e8"/><circle cx="40" cy="40" r="22" fill="#2b1a12"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${40+14*Math.cos(i)}" cy="${40+14*Math.sin(i)}" r="2.5" fill="#4a2d1f"/>`).join("")}</svg>
+ <svg class="fl f3" viewBox="0 0 60 100"><rect x="27" y="45" width="6" height="52" rx="3" fill="#ffe1ec"/><circle cx="30" cy="30" r="26" fill="#ff5fa2"/><path d="M30 30m-18 0a18 18 0 1 0 36 0a12 12 0 1 0-24 0a6 6 0 1 0 12 0" fill="none" stroke="#fff" stroke-width="4"/></svg>
+ <svg class="fl f4" viewBox="0 0 90 50"><path d="M5 25l12-12v24z M85 25l-12-12v24z" fill="#ffc93c"/><ellipse cx="45" cy="25" rx="30" ry="20" fill="#ffc93c"/><ellipse cx="38" cy="18" rx="8" ry="4" fill="#fff3c4"/></svg>
+ <svg class="fl f5" viewBox="0 0 50 50"><path d="M25 3l6 14 15 1-11 10 4 15-14-8-14 8 4-15L4 18l15-1z" fill="#3dd6b5"/></svg>
+ </div>`}
+function overview(){
+  const ctx=S.context[region], inR=st.people.filter(p=>p.region===region);
+  const allRev=inR.flatMap(p=>R(p.id).reviews), closed=allRev.filter(r=>r.status==="Closed").length;
+  const flagged=allRev.filter(r=>r.factors.length).length;
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):"–";
+  const sc=inR.flatMap(p=>R(p.id).reviews.map(score).filter(x=>x!==null));
+  const idps=inR.flatMap(p=>R(p.id).idp.map(g=>g.progress));
+  const kud=st.kudos.filter(k=>inR.some(p=>p.id===k.to));
+  const units={};inR.forEach(p=>units[p.unit]=(units[p.unit]||0)+1);
+  const pulse=st.pulse[region]||{};const moods=["Drained","Low","Okay","Good","Great"];const tot=moods.reduce((n,m)=>n+(pulse[m]||0),0);
+  const hr=new Date().getHours(), greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  return `<section class="bighero"><div><div class="eyebrow">${ctx.label} · Performance Management</div><h1>${greet}.<br>Let's make work <span>a little sweeter</span>.</h1>
+   <p>Reviews, goals, kudos and mentoring, all in one sugar-coated place. Pick a teammate, drop some kudos, close a review cycle.</p>
+   <div class="row"><button class="pri big" data-go="kudos">${I("gift")} Give kudos</button><button class="sec big" data-go="ws">${I("target")} Open my workspace</button><button class="ghost" data-go="org">See the org ${I("arrow")}</button></div></div>${heroArt()}</section>
+  <div class="grid g4">
+   <div class="card stat c1"><div class="ico">${I("users",24)}</div><div class="n">${inR.length}</div><div class="l">People in ${ctx.label}</div></div>
+   <div class="card stat c2"><div class="ico">${I("star",24)}</div><div class="n">${avg(sc)}</div><div class="l">Avg adjusted score <small>(demo, 1–5)</small></div></div>
+   <div class="card stat c3"><div class="ico">${I("gift",24)}</div><div class="n">${kud.length}</div><div class="l">Kudos given</div></div>
+   <div class="card stat c4"><div class="ico">${I("cloud",24)}</div><div class="n">${flagged}</div><div class="l">Reviews with external factors</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+   <div class="card"><h3>Progress</h3><div class="rings">${ring(allRev.length?closed/allRev.length:0,"Reviews closed","#6b2bd9","")}${ring(idps.length?idps.reduce((a,b)=>a+b,0)/idps.length/100:0,"Goal progress","#ff5fa2","")}${ring(Math.min(1,kud.length/Math.max(1,inR.length)),"Kudos coverage","#3dd6b5","")}</div></div>
+   <div class="card pulse"><h3>Weekly pulse</h3><p class="muted">How's work feeling this week? Anonymous, one tap.</p>
+     <div class="moods">${moods.map(m=>`<button class="mood" data-mood="${m}"><i class="dot d${moods.indexOf(m)}"></i>${m}<small>${pulse[m]||0}</small></button>`).join("")}</div>
+     <div class="moodbar">${moods.map((m,i)=>`<i style="flex:${pulse[m]||0};background:${["#ff6b6b","#ffa94d","#ffd43b","#8ce99a","#3dd6b5"][i]}"></i>`).join("")}</div><small class="muted">${tot} responses (stored in this browser)</small></div>
+   <div class="card"><h3>Most appreciated</h3>${leader(inR,5)}</div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+   <div class="card"><h3>Headcount by unit</h3>${Object.entries(units).sort((a,b)=>b[1]-a[1]).map(([u,n],i)=>`<div class="hbar"><span>${u}</span><div class="bar"><i style="width:${n/Math.max(...Object.values(units))*100}%;animation-delay:${i*.1}s"></i></div><b>${n}</b></div>`).join("")}</div>
+   <div class="card"><h3>Score distribution <small class="muted">(adjusted, demo)</small></h3>${histo(sc)}</div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+   <div class="card"><h3>What we make</h3><div class="tags"><span>Biscuits & baked snacks</span><span>Chocolate</span><span>Gum & candy</span><span>Powdered beverages</span><span>NA · Europe · LatAm · AMEA</span></div></div>
+   <div class="card"><h3>Culture lens: ${ctx.label}</h3><p class="muted">${esc(ctx.culture)}</p></div>
+  </div>`;
+}
+function leader(list,n){const cnt={};st.kudos.forEach(k=>cnt[k.to]=(cnt[k.to]||0)+1);
+  const top=list.filter(p=>cnt[p.id]).sort((a,b)=>cnt[b.id]-cnt[a.id]).slice(0,n);
+  if(!top.length)return '<p class="muted">No kudos yet. Be the first.</p>';
+  return top.map((p,i)=>`<div class="lb" data-open="${p.id}"><span class="medal m${i}">${i+1}</span>${av(p)}<div><b>${esc(p.name.replace("Demo: ",""))}</b><small>${esc(p.title)}</small></div><span class="right cnt">${cnt[p.id]} kudos</span></div>`).join("")}
+function kudos(){
+  const me=st.people;
+  return `<div class="hero"><div><h1>Kudos</h1><p>Say thanks with something sweet. Every kudos shows up on the person's profile and counts toward Rewards & Recognition.</p></div></div>
+  <div class="grid g2k">
+   <div class="card compose"><h3>Send kudos</h3>
+    <span class="lbl">To</span><select id="kTo">${me.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+    <span class="lbl">Pick a treat</span><div class="candies">${CANDY.map((c,i)=>`<button class="candy ${i===0?"on":""}" data-candy="${c[0]}"><span>${TREAT[c[1]]}</span><b>${c[2]}</b><small>${c[3]}</small></button>`).join("")}</div>
+    <span class="lbl">Message</span><textarea id="kMsg" placeholder="You absolutely crushed the Diwali launch plan."></textarea>
+    <button class="pri big" id="kSend" style="width:100%;margin-top:12px">Send kudos ${I("send")}</button></div>
+   <div><div class="card"><h3>Leaderboard</h3>${leader(st.people,5)}</div>
+   <div class="feed">${st.kudos.slice().reverse().map((k,ix)=>{const i=st.kudos.length-1-ix,c=candy(k.candy),to=P(k.to),fr=P(k.from);if(!to)return"";return `<div class="card kcard k-${c[0]}"><div class="kbig">${TREAT[c[1]]}</div><div style="flex:1"><div class="kmeta"><b>${esc(fr?fr.name.replace("Demo: ",""):"Someone")}</b> → <b data-open="${to.id}" class="lnk">${esc(to.name.replace("Demo: ",""))}</b> <span class="pill demo">${c[2]}</span></div><p>${esc(k.msg)}</p>
+    <div class="row">${[["love","heart"],["like","thumb"],["star","star"]].map(([e,ic])=>`<button class="react" data-k="${i}" data-e="${e}">${I(ic,15)} <small>${(k.re||{})[e]||0}</small></button>`).join("")}<small class="muted right">${k.date}</small></div></div></div>`}).join("")}</div></div></div>`;
+}
+function badges(p){const r=R(p.id),kc=st.kudos.filter(k=>k.to===p.id).length,cl=r.reviews.filter(v=>v.status==="Closed").length,ip=r.idp.length?r.idp.reduce((a,g)=>a+g.progress,0)/r.idp.length:0,ex=r.reviews.filter(v=>v.verified).length;
+  const b=[[kc>0,"gift",`${kc} kudos`],[cl>=3,"flame",`${cl}-review streak`],[ip>=30,"target","Goal getter"],[!!r.mentor.mentor,"hand","Mentored"],[ex>0,"cloud","Weathered a storm"]].filter(x=>x[0]);
+  return b.length?`<div class="badges">${b.map(x=>`<span class="badge">${I(x[1],13)} ${x[2]}</span>`).join("")}</div>`:""}
+
+function histo(sc){const b=[0,0,0,0,0];sc.forEach(s=>b[Math.min(4,Math.max(0,Math.floor(s)-1))]++);const m=Math.max(1,...b);
+  return `<svg viewBox="0 0 300 140" width="100%">${b.map((v,i)=>`<rect x="${20+i*56}" y="${115-v/m*95}" width="40" height="${v/m*95}" rx="5" fill="#7b3fe4" opacity="${.45+i*.13}"/><text x="${40+i*56}" y="130" text-anchor="middle">${i+1}–${i+2}</text><text x="${40+i*56}" y="${110-v/m*95}" text-anchor="middle">${v}</text>`).join("")}</svg>`}
+function org(){
+  const kids=id=>st.people.filter(p=>p.manager===id);
+  const node=p=>`<li><div class="node ${p.id==="ceo"?"top":""} ${p.region!==region&&!p.public&&!p.board?"dim":""}" data-open="${p.id}">${av(p)}<b>${esc(p.name.replace("Demo: ",""))}</b><small>${esc(p.title)}</small><div style="margin-top:4px">${tag(p)} ${rtag(p)}</div></div>${kids(p.id).length?`<ul>${kids(p.id).map(node).join("")}</ul>`:""}</li>`;
+  return `<div class="hero"><div><h1>Organisation chart</h1><p>Click any box to open the workspace. Faded boxes are outside the selected region (${S.context[region].label}). Leadership as listed on Mondelēz International's public pages.</p></div></div>
+  <div class="zoombar"><button class="sec" data-zoom="-1">${I("minus")}</button><button class="sec" data-zoom="0">${I("cross")} Center CEO</button><button class="sec" data-zoom="1">${I("plus")}</button><span class="muted">Drag or scroll sideways to explore</span></div><div class="card orgwrap"><ul class="tree" style="zoom:${orgZoom}">${node(P("ceo"))}</ul></div>`;
+}
+function dir(){
+  const units=[...new Set(st.people.map(p=>p.unit))].sort();
+  const list=st.people.filter(p=>(!q||(p.name+p.title+p.unit).toLowerCase().includes(q.toLowerCase()))&&(!fUnit||p.unit===fUnit)&&(!fReg||p.region===fReg));
+  return `<div class="hero"><div><h1>Employee directory</h1><p>${list.length} of ${st.people.length} people</p></div>${canMgr()?'<button class="pri" id="add">+ Add employee</button>':""}</div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search name, title, unit…" value="${esc(q)}" style="flex:1">
+  <select id="fu"><option value="">All units</option>${units.map(u=>`<option ${u===fUnit?"selected":""}>${u}</option>`).join("")}</select>
+  <select id="fr"><option value="">All regions</option><option value="US" ${fReg==="US"?"selected":""}>US</option><option value="IN" ${fReg==="IN"?"selected":""}>India</option></select></div>
+  <table><tr><th>Name</th><th>Title</th><th>Business unit</th><th>Reports to</th><th>Region</th><th>Source</th></tr>
+  ${list.map(p=>`<tr class="click" data-open="${p.id}"><td><div class="who">${av(p)}${esc(p.name)}</div></td><td>${esc(p.title)}</td><td>${esc(p.unit)}</td><td class="muted">${p.manager?esc(P(p.manager)?.name||""):"—"}</td><td>${rtag(p)}</td><td>${tag(p)}</td></tr>`).join("")}</table></div>`;
+}
+const TABS=[["compass","Job & KPIs"],["chart","Assessment"],["gift","Rewards"],["file","Reviews"],["leaf","Growth plan"],["hand","Mentoring"]];
+function ws(){
+  const p=P(sel)||st.people[0], r=R(p.id), fam=S.families[p.family], ctx=S.context[region];
+  const head=`<div class="card"><div class="row">${av(p).replace('class="av"','class="av" style="width:56px;height:56px;font-size:18px;background:'+avColor(p)+'"')}
+   <div><h2 style="margin:0">${esc(p.name)} ${tag(p)} ${rtag(p)}</h2><div class="muted">${esc(p.title)} · ${esc(p.unit)} · Reports to ${p.manager?esc(P(p.manager)?.name):"—"}</div>${badges(p)}</div>
+   <div class="right row"><select id="pick">${st.people.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div></div>
+   ${p.region!==region?`<div class="note" style="margin-top:10px">This employee is based in ${S.context[p.region].label}. You are viewing guidance for <b>${ctx.label}</b>; switch the toggle to match their location.</div>`:""}
+   ${r.noData?`<div class="note" style="margin-top:10px">Real person from public sources: no performance data is shown or invented. A manager/admin may enter data only for authorised, consented use.</div>`:""}</div>`;
+  const body=[t1,t2,t3,t4,t5,t6][wtab](p,r,fam,ctx);
+  return head+`<div class="tabs">${TABS.map((t,i)=>`<button data-wt="${i}" class="${i===wtab?"on":""}">${I(t[0],16)} ${t[1]}</button>`).join("")}</div>`+body;
+}
+const dis=()=>canMgr()?"":"disabled";
+function t1(p,r,fam,ctx){
+  return `<div class="grid g2"><div class="card"><h3>Job description: ${esc(p.title)}</h3><p><b>Role family:</b> ${fam.label}</p><p><b>Purpose:</b> ${fam.purpose}</p>
+  <h4>Key duties</h4><ul class="clean">${fam.duties.map(d=>`<li>${d}</li>`).join("")}</ul><h4>Competencies</h4><ul class="clean">${fam.skills.map(d=>`<li>${d}</li>`).join("")}</ul>
+  <h4>${ctx.label} context</h4><p class="muted">${ctx.roleNote}</p><ul class="clean">${ctx.kpiAdj.map(d=>`<li>${d}</li>`).join("")}</ul></div>
+  <div class="card"><h3>KPIs & weights</h3><div class="kpi muted" style="font-size:11px"><span>KPI</span><span>Weight</span><span>Score</span><span></span></div>
+  ${fam.kpis.map(([k,w])=>`<div class="kpi"><span>${k}</span><span>${w}%</span><input type="number" min="1" max="5" step=".1" data-kpi="${esc(k)}" value="${r.kpi[k]??""}" ${dis()} style="width:64px"><div class="bar"><i style="width:${(r.kpi[k]||0)/5*100}%"></i></div></div>`).join("")}
+  <p style="margin-top:12px"><b>Weighted KPI score:</b> <span style="color:var(--g);font-size:20px;font-weight:800">${wkpi(r,fam)}</span> / 5</p></div></div>`;
+}
+const wkpi=(r,fam)=>{let s=0,w=0;fam.kpis.forEach(([k,x])=>{if(r.kpi[k]){s+=r.kpi[k]*x;w+=x}});return w?(s/w).toFixed(2):"–"};
+function radar(r,fam){const n=fam.kpis.length,cx=150,cy=130,R0=95;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R0*v/5,cy+Math.sin(a)*R0*v/5]};
+  const rings=[1,2,3,4,5].map(l=>`<polygon points="${fam.kpis.map((_,i)=>pt(i,l).join(",")).join(" ")}" fill="none" stroke="#efe6fb"/>`).join("");
+  const poly=fam.kpis.map(([k],i)=>pt(i,r.kpi[k]||0).join(",")).join(" ");
+  const lab=fam.kpis.map(([k],i)=>{const[x,y]=pt(i,6.1);return`<text x="${x}" y="${y}" text-anchor="middle">${k.length>22?k.slice(0,20)+"…":k}</text>`}).join("");
+  return `<svg viewBox="-30 0 360 270" width="100%">${rings}<polygon points="${poly}" fill="rgba(123,63,228,.25)" stroke="#7b3fe4" stroke-width="2"/>${lab}</svg>`}
+function trend(r){const s=r.reviews.map(score);const pts=s.map((v,i)=>v===null?null:[30+i*50,120-(v-1)/4*100]);
+  return `<svg viewBox="0 0 320 145" width="100%">${[1,2,3,4,5].map(l=>`<line x1="25" x2="300" y1="${120-(l-1)/4*100}" y2="${120-(l-1)/4*100}" stroke="#efe6fb"/><text x="10" y="${124-(l-1)/4*100}">${l}</text>`).join("")}
+  <polyline fill="none" stroke="#7b3fe4" stroke-width="2.5" points="${pts.filter(Boolean).map(p=>p.join(",")).join(" ")}"/>${pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#c9a7ff"/>`:"").join("")}
+  ${r.reviews.map((v,i)=>`<text x="${30+i*50}" y="140" text-anchor="middle">R${i+1}</text>`).join("")}</svg>`}
+function t2(p,r,fam,ctx){
+  return `<div class="grid g2"><div class="card"><h3>KPI profile (radar)</h3>${radar(r,fam)}</div><div class="card"><h3>Adjusted score across 6 reviews</h3>${trend(r)}
+  <h4>Assessment approach in ${ctx.label}</h4><p class="muted">${ctx.assess}</p></div></div>
+  <div class="card" style="margin-top:16px"><h3>How Mondelēz assesses performance</h3><p class="muted">Only methods confirmed in Mondelēz's public filings and pages are listed. Internal tool names and rating scales are not public.</p>
+  <div class="methods">${S.assessmentTools.map((t,i)=>`<div class="method"><div class="mnum">${i+1}</div><div><b>${t[0]}</b><p>${t[1]}</p><a href="${t[3]}" target="_blank" rel="noopener">${I("file",13)} ${t[2]}</a></div></div>`).join("")}</div>
+  <div class="note">Not publicly confirmed at Mondelēz, so not shown as company practice: ${S.notConfirmed.join(", ")}. The 1–5 scores and the six-review cycle in this dashboard are a teaching model, not Mondelēz's actual scale or calendar.</div></div>`;
+}
+function t3(p,r,fam,ctx){
+  return `<div class="grid g2"><div class="card"><h3>Reward levers: ${ctx.label}</h3><ul class="clean">${ctx.rewards.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Cultural considerations</h4><p class="muted">${ctx.culture}</p>
+  <div class="note">Rule: reward decisions use the <b>adjusted</b> review score (see Reviews), so employees are not penalised for verified external constraints.</div></div>
+  <div class="card"><h3>Kudos received</h3>${st.kudos.filter(k=>k.to===p.id).map(k=>`<div class="mini"><span class="tr">${TREAT[candy(k.candy)[1]]}</span><b>${candy(k.candy)[2]}</b>: ${esc(k.msg)}</div>`).join("")||'<p class="muted">None yet.</p>'}<h3 style="margin-top:16px">Recognition log</h3><table><tr><th>Type</th><th>Date</th><th>Note</th><th></th></tr>${r.rewards.map((x,i)=>`<tr><td><input data-rw="${i}" data-f="type" value="${esc(x.type)}" ${dis()}></td><td><input data-rw="${i}" data-f="date" value="${esc(x.date)}" ${dis()} style="width:90px"></td><td><input data-rw="${i}" data-f="note" value="${esc(x.note)}" ${dis()}></td><td>${canMgr()?`<button class="sec" data-delrw="${i}">${I("x",14)}</button>`:""}</td></tr>`).join("")}</table>
+  ${canMgr()?'<button class="pri" id="addrw" style="margin-top:10px">+ Add recognition</button>':""}</div></div>`;
+}
+function t4(p,r,fam,ctx){
+  const emp=role()==="employee";
+  return `<div class="grid g2"><div class="card"><h3>Review guidance: ${ctx.label}</h3><ol class="clean">${ctx.review.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+  <div class="card"><h3>Separating controllable performance from external constraints</h3><ol class="clean">
+  <li><b>Employee</b> flags external factors and explains impact.</li><li><b>Manager</b> checks evidence and ticks <i>Verified</i> (unverified flags have no effect).</li>
+  <li>Manager rates <b>Outcome</b> (KPI results, 1–5) and <b>Controllable behaviour</b> (effort, quality, decisions within their control, 1–5).</li>
+  <li>Manager sets <b>External impact %</b> (0–50%). Adjusted score = Outcome × (1 − impact) + Behaviour × impact.</li>
+  <li>Only the adjusted score goes to appraisal and reward; the reason stays in the record for calibration and audit.</li></ol></div></div>
+  ${r.reviews.map((v,i)=>{const s=score(v),x=v.verified?v.ext:0;return `<div class="card review" style="margin-top:14px"><div class="row"><h3 style="margin:0">Review ${i+1} · ${v.period}</h3>
+   <select data-rv="${i}" data-f="status" ${dis()}>${["Open","In review","Closed"].map(o=>`<option ${o===v.status?"selected":""}>${o}</option>`).join("")}</select>
+   <span class="right">Adjusted score: <b style="color:var(--g);font-size:18px">${s??"–"}</b></span></div>
+   <div class="grid g2"><div><span class="lbl">Contextual / external factors (employee)</span>
+    <select data-rv="${i}" data-f="factors" multiple size="4" style="width:100%">${ctx.factors.map(f=>`<option ${v.factors.includes(f)?"selected":""}>${f}</option>`).join("")}</select>
+    <span class="lbl">Employee comments</span><textarea data-rv="${i}" data-f="empComment">${esc(v.empComment)}</textarea></div>
+   <div><div class="row"><div><span class="lbl">Outcome (1–5)</span><input type="number" min="1" max="5" step=".1" data-rv="${i}" data-f="outcome" value="${v.outcome}" ${dis()} style="width:80px"></div>
+    <div><span class="lbl">Controllable behaviour (1–5)</span><input type="number" min="1" max="5" step=".1" data-rv="${i}" data-f="behaviour" value="${v.behaviour}" ${dis()} style="width:80px"></div>
+    <div><span class="lbl">External impact %</span><input type="number" min="0" max="50" data-rv="${i}" data-f="ext" value="${v.ext}" ${dis()} style="width:70px"></div>
+    <label style="margin-top:22px"><input type="checkbox" data-rv="${i}" data-f="verified" ${v.verified?"checked":""} ${dis()}> Verified</label></div>
+    <div class="split"><div style="flex:${100-x};background:var(--g)">Individual ${100-x}%</div>${x?`<div style="flex:${x};background:var(--warn)">External ${x}%</div>`:""}</div>
+    <span class="lbl">Manager review</span><textarea data-rv="${i}" data-f="mgrComment" ${dis()}>${esc(v.mgrComment)}</textarea></div></div></div>`}).join("")}
+  ${emp?'<p class="muted">As Employee you can edit factors and your comments only.</p>':""}`;
+}
+function t5(p,r,fam,ctx){
+  return `<div class="card"><h3>Individual development plan</h3><p class="muted">Suggested focus for ${fam.label}: ${fam.skills.join(", ")}. ${region==="IN"?"Include certifications, global project exposure and a promotion-readiness timeline.":"Include stretch assignments, internal mobility and conference/visibility goals."}</p>
+  <table><tr><th>Goal</th><th>Actions</th><th>Target</th><th>Status</th><th>Progress</th><th></th></tr>${r.idp.map((x,i)=>`<tr>
+  <td><input data-idp="${i}" data-f="goal" value="${esc(x.goal)}"></td><td><input data-idp="${i}" data-f="action" value="${esc(x.action)}"></td><td><input data-idp="${i}" data-f="by" value="${esc(x.by)}" style="width:90px"></td>
+  <td><select data-idp="${i}" data-f="status">${["Planned","In progress","Done"].map(o=>`<option ${o===x.status?"selected":""}>${o}</option>`).join("")}</select></td>
+  <td><input type="range" min="0" max="100" data-idp="${i}" data-f="progress" value="${x.progress}"> ${x.progress}%</td><td>${canMgr()?`<button class="sec" data-delidp="${i}">${I("x",14)}</button>`:""}</td></tr>`).join("")}</table>
+  <button class="pri" id="addidp" style="margin-top:10px">+ Add goal</button></div>`;
+}
+function t6(p,r,fam,ctx){const m=r.mentor;
+  return `<div class="grid g2"><div class="card"><h3>Mentoring record</h3><span class="lbl">Assigned mentor</span><select data-mn="mentor" ${dis()}><option value="">— none —</option>${st.people.filter(x=>x.id!==p.id).map(x=>`<option value="${x.id}" ${x.id===m.mentor?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+  ${[["needs","Development / counselling needs"],["objectives","Objectives"],["kpis","Mentoring KPIs"]].map(([k,l])=>`<span class="lbl">${l}</span><textarea data-mn="${k}" ${dis()}>${esc(m[k])}</textarea>`).join("")}</div>
+  <div class="card"><h3>Good practice: ${ctx.label}</h3><ul class="clean">${region==="IN"?
+   "<li>Pair with a senior mentor; seniority adds credibility</li><li>Discuss career and family considerations openly but respectfully</li><li>Set meetings in India hours, not only US overlap</li><li>Use POSH-compliant, confidential counselling channels</li>":
+   "<li>Mentee drives the agenda; agree goals in session 1</li><li>Mix mentoring with sponsorship for visibility</li><li>Use Employee Assistance Program for personal counselling</li><li>Keep notes factual; counselling is separate from discipline</li>"}</ul>
+  <div class="note">Counselling (fixing a performance or well-being issue) and mentoring (long-term growth) are tracked together but should be kept separate in conversations.</div></div></div>`;
+}
+function guide(){
+  return `<div class="hero"><div><h1>Guide, limitations & sources</h1></div></div><div class="grid g2">
+  <div class="card"><h3>Data limitations</h3><ul class="clean"><li>Only leadership names/titles marked <b>Public</b> come from Mondelēz International's public leadership pages and press releases (checked 30 Nov 2026). Verify before presenting.</li><li>Everyone marked <b>Demo</b> is fictional. Mondelēz does not publish a full staff directory.</li><li>No performance data is shown for real people.</li><li>Data is stored in this browser only (localStorage). Use Export/Import JSON to back up or share.</li><li>The role selector is a demo of permissions, not real security.</li></ul></div>
+  <div class="card"><h3>How to maintain</h3><ul class="clean"><li>Add/edit people: Directory → Add employee, or edit <code>data.js</code>.</li><li>Change KPIs, rewards or US/India guidance: edit <code>families</code> and <code>context</code> in <code>data.js</code>.</li><li>After editing <code>data.js</code>, click <i>Reset demo data</i> to reload seeds.</li><li>Run review cycles every two months; close each cycle before reward decisions.</li></ul></div>
+  <div class="card"><h3>Sources</h3><ul class="clean"><li>Mondelēz International: Executive team pages, 2026 proxy statement, press releases (COO Jan 2026, CFO Jun 2026)</li><li>Mondelēz AMEA management team page (Mondelez India)</li><li>US FDA FSMA; FSSAI (India) food safety rules</li><li>Mondelēz 10-K (Human Capital) and proxy statements (Annual Incentive Plan)</li><li>Comparably: Mondelēz North America employee feedback survey</li><li>Aguinis, H., <i>Performance Management</i> (textbook framework for PMS tools)</li><li>Doerr, J., <i>Measure What Matters</i> (OKRs)</li><li>Hofstede Insights: country comparison, India vs United States</li><li>Government of India: Labour Codes; POSH Act 2013; Maternity Benefit Act</li><li>U.S. EEOC guidance on performance appraisals and discrimination</li></ul></div>
+  <div class="card"><h3>Method note</h3><p class="muted">The controllable vs external split follows the attribution-error literature: raters often over-blame individuals for system factors (Deming). Verified external impact moves weight from outcomes to controllable behaviours instead of excusing results entirely.</p></div></div>`;
+}
+
+function countUp(a){a.querySelectorAll(".stat .n").forEach(el=>{const t=parseFloat(el.textContent);if(isNaN(t))return;const dec=(el.textContent.split(".")[1]||"").length,t0=performance.now();
+  const f=now=>{const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3);el.textContent=(t*e).toFixed(dec);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+/* ---------- events ---------- */
+function bind(a){
+  const ow=a.querySelector(".orgwrap");if(ow){const ctr=()=>{const t=ow.querySelector(".node.top");if(t)ow.scrollLeft=t.offsetLeft*orgZoom-ow.clientWidth/2+t.offsetWidth*orgZoom/2};requestAnimationFrame(ctr);
+    a.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{const z=+b.dataset.zoom;if(z===0){ctr();return}orgZoom=Math.max(.5,Math.min(1.2,orgZoom+z*.1));ow.querySelector(".tree").style.zoom=orgZoom;ctr()});
+    let dn=false,sx=0,sl=0;ow.onpointerdown=e=>{if(e.target.closest(".node"))return;dn=true;sx=e.clientX;sl=ow.scrollLeft;ow.style.cursor="grabbing"};window.onpointerup=()=>{dn=false;ow.style.cursor=""};ow.onpointermove=e=>{if(dn)ow.scrollLeft=sl-(e.clientX-sx)}}
+  a.querySelectorAll("[data-mood]").forEach(e=>e.onclick=()=>{const p=st.pulse[region]=st.pulse[region]||{};p[e.dataset.mood]=(p[e.dataset.mood]||0)+1;window.fx&&fx.burst(e,e.dataset.mood);render()});
+  let ck="choco";a.querySelectorAll("[data-candy]").forEach(e=>e.onclick=()=>{ck=e.dataset.candy;a.querySelectorAll(".candy").forEach(x=>x.classList.toggle("on",x===e))});
+  const ks=a.querySelector("#kSend");if(ks)ks.onclick=()=>{const m=a.querySelector("#kMsg").value.trim();if(!m){window.fx&&fx.toast("Add a short message first");return}
+    st.kudos.push({from:sel,to:a.querySelector("#kTo").value,candy:ck,msg:m,date:new Date().toISOString().slice(0,10),re:{}});window.fx&&fx.confetti();window.fx&&fx.toast("Kudos sent");render()};
+  a.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>{const k=st.kudos[+e.dataset.k];k.re=k.re||{};k.re[e.dataset.e]=(k.re[e.dataset.e]||0)+1;window.fx&&fx.burst(e,e.dataset.e);render()});
+  a.querySelectorAll("[data-open]").forEach(e=>e.onclick=()=>{sel=e.dataset.open;view="ws";wtab=0;render()});
+  a.querySelectorAll("[data-go]").forEach(e=>e.onclick=()=>{view=e.dataset.go;render()});
+  a.querySelectorAll("[data-wt]").forEach(e=>e.onclick=()=>{wtab=+e.dataset.wt;render()});
+  const qi=a.querySelector("#q");if(qi){qi.oninput=()=>{q=qi.value;render();const n=document.getElementById("q");n.focus();n.setSelectionRange(q.length,q.length)};a.querySelector("#fu").onchange=e=>{fUnit=e.target.value;render()};a.querySelector("#fr").onchange=e=>{fReg=e.target.value;render()}}
+  const pk=a.querySelector("#pick");if(pk)pk.onchange=()=>{sel=pk.value;render()};
+  const r=R(sel);
+  a.querySelectorAll("[data-kpi]").forEach(e=>e.onchange=()=>{r.kpi[e.dataset.kpi]=+e.value;render()});
+  a.querySelectorAll("[data-rv]").forEach(e=>e.onchange=()=>{const v=r.reviews[+e.dataset.rv],f=e.dataset.f;
+    v[f]=f==="factors"?[...e.selectedOptions].map(o=>o.value):f==="verified"?e.checked:["outcome","behaviour","ext"].includes(f)?(e.value===""?"":Math.min(f==="ext"?50:5,+e.value)):e.value;render()});
+  a.querySelectorAll("[data-rw]").forEach(e=>e.onchange=()=>{r.rewards[+e.dataset.rw][e.dataset.f]=e.value;save()});
+  a.querySelectorAll("[data-delrw]").forEach(e=>e.onclick=()=>{r.rewards.splice(+e.dataset.delrw,1);render()});
+  const ar=a.querySelector("#addrw");if(ar)ar.onclick=()=>{r.rewards.push({type:"",date:"",note:""});render()};
+  a.querySelectorAll("[data-idp]").forEach(e=>e.onchange=()=>{r.idp[+e.dataset.idp][e.dataset.f]=e.dataset.f==="progress"?+e.value:e.value;render()});
+  a.querySelectorAll("[data-delidp]").forEach(e=>e.onclick=()=>{r.idp.splice(+e.dataset.delidp,1);render()});
+  const ai=a.querySelector("#addidp");if(ai)ai.onclick=()=>{r.idp.push({goal:"",action:"",by:"",status:"Planned",progress:0});render()};
+  a.querySelectorAll("[data-mn]").forEach(e=>e.onchange=()=>{r.mentor[e.dataset.mn]=e.value;save()});
+  const ad=a.querySelector("#add");if(ad)ad.onclick=()=>{const name=prompt("Name (prefix 'Demo: ' if fictional)");if(!name)return;const title=prompt("Title")||"";
+    const fam=prompt("Role family: "+Object.keys(S.families).join(", "),"sw");const reg=(prompt("Region: US or IN","US")||"US").toUpperCase();const mgr=prompt("Manager id (e.g. eng, sw, ceo)","ceo");
+    const p={id:"p"+Date.now(),name,title,unit:S.families[fam]?.label||"Other",family:S.families[fam]?fam:"sw",region:reg==="IN"?"IN":"US",manager:P(mgr)?mgr:"ceo"};
+    st.people.push(p);st.rec[p.id]={kpi:{},reviews:blankReviews(),rewards:[],idp:[],mentor:{mentor:"",needs:"",objectives:"",kpis:""}};render()};
+}
+document.getElementById("nav").onclick=e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;render()}};
+document.getElementById("regionToggle").onclick=e=>{const b=e.target.closest("[data-r]");if(b){region=b.dataset.r;render()}};
+document.getElementById("role").onchange=render;
+document.getElementById("exp").onclick=()=>{const b=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="mondelez-pms-data.json";l.click()};
+document.getElementById("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.people&&d.rec){st=d;render()}else alert("Invalid file")}catch(x){alert("Invalid JSON")}})};
+document.getElementById("reset").onclick=()=>{if(confirm("Reset all data to demo seeds?")){st=fresh();render()}};
+/* custom logo */
+const logoBox=document.getElementById("logoBox"),logoIn=document.getElementById("logoIn");
+function showLogo(){let src=null;try{src=localStorage.getItem("mdpms_logo")}catch(e){}src=src||window.SEED.logoUrl;
+  if(src){const im=new Image();im.onload=()=>{logoBox.innerHTML="";im.alt="Logo";im.style.cssText="height:36px;max-width:150px;object-fit:contain";logoBox.appendChild(im)};im.src=src}}
+logoBox.onclick=()=>{if(role()==="employee")return alert("Only Admin/Manager can change the logo");logoIn.click()};
+logoIn.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{localStorage.setItem("mdpms_logo",r.result)}catch(x){}showLogo()};r.readAsDataURL(f)};
+document.getElementById("logoReset").onclick=()=>{try{localStorage.removeItem("mdpms_logo")}catch(e){}location.reload()};
+showLogo();
+render();
+})();
+</script>
+</body>
+</html>
