@@ -169,6 +169,22 @@ main>*{animation:rise .7s cubic-bezier(.2,.9,.2,1) both}.grid>*{animation:rise .
 .rstep,.pillar{background:#faf6ff;border-radius:18px;padding:14px 16px;position:relative}.rstep small,.pillar small{display:block;color:var(--m);font-size:12px}
 .big2{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:28px;color:var(--g);margin:4px 0}.pillar h4{margin:0 0 4px}.pillar p{margin:6px 0;font-size:13px}
 .snum{position:absolute;right:14px;top:12px;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--g),var(--pink));color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}
+
+#login{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:linear-gradient(135deg,#2a1257 0%,#6b2bd9 55%,#ff5fa2 120%)}
+#login.show{display:grid}body.locked{overflow:hidden}
+.lgart{position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,201,60,.35),transparent 35%),radial-gradient(circle at 85% 80%,rgba(255,255,255,.18),transparent 40%);pointer-events:none}
+.lgcard{position:relative;background:#fff;border-radius:28px;padding:32px;width:min(460px,100%);box-shadow:0 30px 80px rgba(20,0,60,.45);animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.lgcard h2{margin:18px 0 2px;font-size:28px}.lgcard select,.lgcard input{width:100%}
+.lgbrand{display:flex;gap:10px;align-items:center}.lgbrand svg{width:40px;height:40px}.lgbrand img{height:40px}
+.lgroles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.lgrole{background:#faf6ff;border:2px solid transparent;border-radius:18px;padding:12px 8px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--t);transition:all .3s cubic-bezier(.3,1.5,.5,1)}
+.lgrole small{font-size:10.5px;color:var(--m);text-align:center;line-height:1.25}.lgrole .ic{color:var(--g)}
+.lgrole:hover{transform:translateY(-3px)}.lgrole.on{border-color:var(--g);background:#fff;box-shadow:0 8px 20px rgba(107,43,217,.18)}
+.lgerr{color:#d63b5c;font-size:13px;font-weight:600;min-height:18px;margin-top:6px}
+.lgnote{font-size:11.5px;color:var(--m);text-align:center;margin:14px 0 0}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.userchip{align-items:center;gap:8px;background:#fff;border-radius:999px;padding:4px 6px 4px 4px;box-shadow:var(--sh)}.userchip .av{width:32px;height:32px;font-size:11px;border-radius:50%}
+.userchip b{display:block;font-size:12.5px;line-height:1.1}.userchip small{font-size:11px;color:var(--m)}.userchip .sec{padding:6px 12px!important;font-size:12px}
 </style>
 </head>
 <body>
@@ -190,10 +206,11 @@ main>*{animation:rise .7s cubic-bezier(.2,.9,.2,1) both}.grid>*{animation:rise .
   <div class="ctrls">
     <div class="toggle" id="regionToggle"><button data-r="US" class="on">US</button><button data-r="IN">India</button></div>
     <select id="role" title="Signed-in role"><option value="admin">Admin</option><option value="manager">Manager</option><option value="employee">Employee</option></select>
-    <button id="snd" class="iconbtn" title="Sound & haptics"></button>
+    <div id="userChip" class="userchip" style="display:none"></div><button id="snd" class="iconbtn" title="Sound & haptics"></button>
   </div>
 </header>
 <main id="app"></main>
+<div id="login"><div class="lgart" aria-hidden="true"></div><div class="lgcard"></div></div>
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
 <footer>Saved in this browser. <button id="exp">Export JSON</button> <label class="btnlike">Import JSON<input type="file" id="imp" accept=".json" hidden></label> <button id="reset">Reset demo data</button> <button id="logoReset">Remove custom logo</button><input type="file" id="logoIn" accept="image/*" hidden></footer>
@@ -392,7 +409,7 @@ function fresh(){const people=JSON.parse(JSON.stringify(S.people));const rec={};
 function save(){st.region=region;st.sel=sel;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const P=id=>st.people.find(p=>p.id===id), R=id=>st.rec[id];
 const role=()=>document.getElementById("role").value;
-const canMgr=()=>role()!=="employee";
+const canMgr=()=>role()!=="employee"&&!(user&&user.role==="manager"&&sel!==undefined&&P(sel)&&P(sel).manager!==user.id&&sel!==user.id);
 const ini=n=>n.replace("Demo: ","").split(" ").map(w=>w[0]).slice(0,2).join("");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tag=p=>(p.public||p.board)?'<span class="pill pub">Public</span>':'<span class="pill demo">Demo</span>';
@@ -676,7 +693,37 @@ logoBox.onclick=()=>{if(role()==="employee")return alert("Only Admin/Manager can
 logoIn.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{localStorage.setItem("mdpms_logo",r.result)}catch(x){}showLogo()};r.readAsDataURL(f)};
 document.getElementById("logoReset").onclick=()=>{try{localStorage.removeItem("mdpms_logo")}catch(e){}location.reload()};
 showLogo();
-render();
+/* ---------- login (demo) ---------- */
+let user=null;try{user=JSON.parse(sessionStorage.getItem("md_user"))}catch(e){}
+const DEMO_PW="mondelez";
+function managersList(){return st.people.filter(p=>!p.public&&st.people.some(x=>x.manager===p.id))}
+function loginScreen(){
+  const lg=document.getElementById("login");lg.classList.add("show");document.body.classList.add("locked");
+  let r="employee";
+  const opts=()=>{const list=r==="employee"?st.people.filter(p=>!p.public):r==="manager"?managersList():[{id:"admin",name:"HR System Administrator",title:"Full access"}];
+    return list.map(p=>`<option value="${p.id}">${esc(p.name.replace("Demo: ",""))}${p.title?" · "+esc(p.title):""}</option>`).join("")};
+  const draw=()=>{lg.querySelector(".lgcard").innerHTML=`
+   <div class="lgbrand">${document.querySelector(".logo").innerHTML}<div><div class="wm">Mondelēz</div><div class="sub">Performance Management</div></div></div>
+   <h2>Sign in</h2><p class="muted">Choose how you want to sign in.</p>
+   <div class="lgroles">${[["employee","users","Employee","Your goals, reviews and growth"],["manager","org","Manager","Review and reward your team"],["admin","award","Admin","Full HR access"]].map(([k,ic,t,s])=>`<button class="lgrole ${k===r?"on":""}" data-lr="${k}">${I(ic,22)}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
+   <label class="lbl">${r==="admin"?"Account":"Who are you?"}</label><select id="lgWho">${opts()}</select>
+   <label class="lbl">Password</label><input id="lgPw" type="password" placeholder="Demo password: mondelez">
+   <div id="lgErr" class="lgerr"></div>
+   <button class="pri big" id="lgGo" style="width:100%;margin-top:14px">Sign in ${I("arrow")}</button>
+   <p class="lgnote">Demo login for an academic project. Passwords are not secure and no data leaves this browser.</p>`;
+   lg.querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{r=b.dataset.lr;draw()});
+   const go=()=>{if(lg.querySelector("#lgPw").value!==DEMO_PW){const e=lg.querySelector("#lgErr");e.textContent="Incorrect password. Use the demo password: mondelez";lg.querySelector(".lgcard").classList.remove("shake");void lg.offsetWidth;lg.querySelector(".lgcard").classList.add("shake");window.fx&&fx.buzz([30,40,30]);return}
+     const id=lg.querySelector("#lgWho").value;user={role:r,id};try{sessionStorage.setItem("md_user",JSON.stringify(user))}catch(e){}
+     lg.classList.remove("show");document.body.classList.remove("locked");applyUser();if(r!=="admin"){sel=id;view="ws";wtab=0}else view="overview";render();window.fx&&fx.toast("Welcome"+(r==="admin"?"":", "+P(id).name.replace("Demo: ","").split(" ")[0]))};
+   lg.querySelector("#lgGo").onclick=go;lg.querySelector("#lgPw").onkeydown=e=>{if(e.key==="Enter")go()}};
+  draw();
+}
+function applyUser(){const rs=document.getElementById("role");rs.value=user.role;rs.style.display="none";
+  const chip=document.getElementById("userChip"),p=user.role==="admin"?null:P(user.id);
+  chip.innerHTML=`${p?av(p):'<span class="av" style="background:#c9a7ff">AD</span>'}<div><b>${p?esc(p.name.replace("Demo: ","")):"Administrator"}</b><small>${user.role[0].toUpperCase()+user.role.slice(1)}</small></div><button class="sec" id="logout" title="Sign out">Sign out</button>`;
+  chip.style.display="flex";document.getElementById("logout").onclick=()=>{try{sessionStorage.removeItem("md_user")}catch(e){}user=null;chip.style.display="none";loginScreen()}}
+
+if(user){applyUser();render()}else{render();loginScreen()}
 })();
 </script>
 </body>
