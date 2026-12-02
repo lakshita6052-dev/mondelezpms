@@ -165,6 +165,10 @@ main>*{animation:rise .7s cubic-bezier(.2,.9,.2,1) both}.grid>*{animation:rise .
 .method{display:flex;gap:14px;background:#faf6ff;border-radius:18px;padding:14px 16px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.method:hover{transform:translateY(-3px);background:#fff;box-shadow:var(--sh)}
 .mnum{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--g),var(--pink));color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
 .method p{margin:4px 0 8px;color:var(--m);font-size:13.5px}.method a{font-size:12px;color:var(--g);text-decoration:none;font-weight:600;display:inline-flex;gap:5px;align-items:center}.method a:hover{text-decoration:underline}
+
+.rstep,.pillar{background:#faf6ff;border-radius:18px;padding:14px 16px;position:relative}.rstep small,.pillar small{display:block;color:var(--m);font-size:12px}
+.big2{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:28px;color:var(--g);margin:4px 0}.pillar h4{margin:0 0 4px}.pillar p{margin:6px 0;font-size:13px}
+.snum{position:absolute;right:14px;top:12px;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--g),var(--pink));color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -528,9 +532,52 @@ function t2(p,r,fam,ctx){
   <div class="methods">${S.assessmentTools.map((t,i)=>`<div class="method"><div class="mnum">${i+1}</div><div><b>${t[0]}</b><p>${t[1]}</p><a href="${t[3]}" target="_blank" rel="noopener">${I("file",13)} ${t[2]}</a></div></div>`).join("")}</div>
   <div class="note">Not publicly confirmed at Mondelēz, so not shown as company practice: ${S.notConfirmed.join(", ")}. The 1–5 scores and the six-review cycle in this dashboard are a teaching model, not Mondelēz's actual scale or calendar.</div></div>`;
 }
+/* ---------- rewards engine (illustrative) ---------- */
+const TIERS=[[4.5,5,"Exceptional Impact"],[3.75,4,"Strong Exceeds"],[2.75,3,"Solid Delivery"],[2,2,"Developing"],[0,1,"Underperforming"]];
+const MERIT={IN:{5:[15,13,10.5],4:[12.5,10.5,8.5],3:[9.5,8,6.5],2:[4,3,0],1:[0,0,0]},US:{5:[6.5,5.5,4.5],4:[5.2,4.5,3.5],3:[4,3.5,2.5],2:[1.5,1,0],1:[0,0,0]}};
+const LUMP={IN:2.5,US:1.5}, IMULT={5:1.5,4:1.25,3:1,2:.5,1:0}, LTI={5:1.5,4:1.25};
+const GRADES={L3:{t:10,US:[85000],IN:[1400000]},L4:{t:15,US:[120000],IN:[2400000]},L5:{t:20,US:[165000],IN:[4000000]},L6:{t:30,US:[230000],IN:[6500000]},L7:{t:50,US:[400000],IN:[12000000]}};
+function finalRating(r){const s=r.reviews.filter(v=>v.status==="Closed").map(score).filter(x=>x!==null);return s.length?+(s.reduce((a,b)=>a+b,0)/s.length).toFixed(2):null}
+function tierOf(x){if(x===null)return null;for(const t of TIERS)if(x>=t[0])return t;return TIERS[4]}
+function compOf(p,r){if(!r.comp){const g=p.family==="exec"?"L7":/Head|Director|President|VP|Manager|Lead/.test(p.title)?"L4":"L3";const mid=GRADES[g][p.region][0],rr=rnd(p.id+"c");
+  r.comp={grade:g,mid,base:Math.round(mid*(.82+rr()*.36)/1000)*1000,biz:1}}return r.comp}
+const money=(v,reg)=>reg==="IN"?"₹"+Math.round(v).toLocaleString("en-IN"):"$"+Math.round(v).toLocaleString("en-US");
+function rewardsCalc(p,r){
+  const c=compOf(p,r),reg=p.region,fr=finalRating(r),t=tierOf(fr),tn=t?t[1]:null;
+  const cr=c.base/c.mid,band=cr<.9?0:cr<=1.1?1:2,bandL=["Below 0.90","0.90–1.10","Above 1.10"][band];
+  const merit=tn?MERIT[reg][tn][band]:0,lump=tn===5?LUMP[reg]:0,target=GRADES[c.grade].t;
+  const aip=tn?Math.min(c.base*target/100*c.biz*IMULT[tn],c.base*target/100*2):0;
+  const mgr=["L4","L5","L6","L7"].includes(c.grade),kc=st.kudos.filter(k=>k.to===p.id).length;
+  const d=dis(),cur=reg==="IN"?"₹":"$";
+  return `<div class="card" style="margin-bottom:18px"><div class="row"><h3 style="margin:0">Reward outcome from the Final Adjusted Rating</h3><span class="pill demo right">Illustrative model · demo pay data</span></div>
+  <p class="muted">Three simple steps: <b>1)</b> average the closed reviews' adjusted scores into one Final Adjusted Rating, <b>2)</b> place it in a tier, <b>3)</b> read off the pay outcomes. Kudos never change these numbers. <a href="https://claude.ai/artifact/3ksQEw5V9RncRDsKZKwQwr" target="_blank" rel="noopener" style="color:var(--g);font-weight:600">Read the full method</a></p>
+  <div class="grid g3">
+   <div class="rstep"><span class="snum">1</span><small>Final Adjusted Rating</small><b class="big2">${fr??"–"}</b><small>Average of ${r.reviews.filter(v=>v.status==="Closed").length} closed review(s)</small></div>
+   <div class="rstep"><span class="snum">2</span><small>Rating tier</small><b class="big2">${tn?`Tier ${tn}`:"–"}</b><small>${t?t[2]:"Close at least one review"}</small></div>
+   <div class="rstep"><span class="snum">3</span><small>Compa-ratio (base ÷ grade midpoint)</small><b class="big2">${cr.toFixed(2)}</b><small>Band: ${bandL}</small></div>
+  </div>
+  <div class="row" style="margin:14px 0 4px"><label><span class="lbl">Grade</span><select data-cp="grade" ${d}>${Object.keys(GRADES).map(g=>`<option ${g===c.grade?"selected":""}>${g}</option>`).join("")}</select></label>
+   <label><span class="lbl">Base salary (${cur})</span><input type="number" data-cp="base" value="${c.base}" ${d} style="width:140px"></label>
+   <label><span class="lbl">Grade midpoint (${cur})</span><input type="number" data-cp="mid" value="${c.mid}" ${d} style="width:140px"></label>
+   <label><span class="lbl">Business score multiplier</span><input type="number" step=".05" min="0" max="2" data-cp="biz" value="${c.biz}" ${d} style="width:90px"></label></div>
+  <div class="grid g3" style="margin-top:12px">
+   <div class="pillar"><h4>Pillar 1 · Merit increase</h4><b class="big2">${merit}%</b>${lump?` <span class="pill pub">+${lump}% one-time lump sum</span>`:""}
+    <p>New base: <b>${money(c.base*(1+merit/100),reg)}</b> (+${money(c.base*merit/100,reg)})${lump?`<br>Lump sum: <b>${money(c.base*lump/100,reg)}</b>`:""}</p>
+    <small class="muted">${reg==="IN"?"India":"US"} grid: Tier ${tn??"–"}, compa-ratio band ${bandL}. People below midpoint get a bit more, people above get less.</small></div>
+   <div class="pillar"><h4>Pillar 2 · Annual bonus (AIP)</h4><b class="big2">${money(aip,reg)}</b>
+    <p>${money(c.base,reg)} × ${target}% target × ${c.biz} business × ${tn?IMULT[tn]:0} individual</p>
+    <small class="muted">Individual multiplier: Tier 5 1.5×, 4 1.25×, 3 1×, 2 0.5×, 1 0×. Capped at 2× target.</small></div>
+   <div class="pillar"><h4>Pillar 3 · Long-term incentive</h4><b class="big2">${mgr?(LTI[tn]?LTI[tn]+"×":"1×"):"N/A"}</b>
+    <p>${mgr?(LTI[tn]?`Stock grant multiplier for Tier ${tn}`:"Standard grant, no uplift (Tiers 1–3)"):"Applies to grade L4 and above"}</p>
+    <small class="muted">Tier 4 = 1.25×, Tier 5 = 1.5× of the standard stock grant.</small></div>
+  </div>
+  <div class="note"><b>Kudos stay separate:</b> ${kc} kudos received = ${kc*50} recognition points (50 each). Top 5% kudos earners in a unit can get a quarterly spot bonus (${reg==="IN"?"₹15,000":"$300"}) only if their Final Adjusted Rating is at least 3.00 ${fr!==null&&fr>=3?"(eligible)":"(not yet eligible)"}. This way field staff with few kudos are not penalised in pay.</div>
+  </div>`}
+
 function t3(p,r,fam,ctx){
-  return `<div class="grid g2"><div class="card"><h3>Reward levers: ${ctx.label}</h3><ul class="clean">${ctx.rewards.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Cultural considerations</h4><p class="muted">${ctx.culture}</p>
-  <div class="note">Rule: reward decisions use the <b>adjusted</b> review score (see Reviews), so employees are not penalised for verified external constraints.</div></div>
+  if(r.noData)return `<div class="card"><p class="muted">Real person from public sources: no pay or rating data is shown.</p></div>`;
+  return rewardsCalc(p,r)+`<div class="grid g2"><div class="card"><h3>Reward levers: ${ctx.label}</h3><ul class="clean">${ctx.rewards.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Cultural considerations</h4><p class="muted">${ctx.culture}</p>
+  </div>
   <div class="card"><h3>Kudos received</h3>${st.kudos.filter(k=>k.to===p.id).map(k=>`<div class="mini"><span class="tr">${TREAT[candy(k.candy)[1]]}</span><b>${candy(k.candy)[2]}</b>: ${esc(k.msg)}</div>`).join("")||'<p class="muted">None yet.</p>'}<h3 style="margin-top:16px">Recognition log</h3><table><tr><th>Type</th><th>Date</th><th>Note</th><th></th></tr>${r.rewards.map((x,i)=>`<tr><td><input data-rw="${i}" data-f="type" value="${esc(x.type)}" ${dis()}></td><td><input data-rw="${i}" data-f="date" value="${esc(x.date)}" ${dis()} style="width:90px"></td><td><input data-rw="${i}" data-f="note" value="${esc(x.note)}" ${dis()}></td><td>${canMgr()?`<button class="sec" data-delrw="${i}">${I("x",14)}</button>`:""}</td></tr>`).join("")}</table>
   ${canMgr()?'<button class="pri" id="addrw" style="margin-top:10px">+ Add recognition</button>':""}</div></div>`;
 }
@@ -576,7 +623,8 @@ function guide(){
   return `<div class="hero"><div><h1>Guide, limitations & sources</h1></div></div><div class="grid g2">
   <div class="card"><h3>Data limitations</h3><ul class="clean"><li>Only leadership names/titles marked <b>Public</b> come from Mondelēz International's public leadership pages and press releases (checked 30 Nov 2026). Verify before presenting.</li><li>Everyone marked <b>Demo</b> is fictional. Mondelēz does not publish a full staff directory.</li><li>No performance data is shown for real people.</li><li>Data is stored in this browser only (localStorage). Use Export/Import JSON to back up or share.</li><li>The role selector is a demo of permissions, not real security.</li></ul></div>
   <div class="card"><h3>How to maintain</h3><ul class="clean"><li>Add/edit people: Directory → Add employee, or edit <code>data.js</code>.</li><li>Change KPIs, rewards or US/India guidance: edit <code>families</code> and <code>context</code> in <code>data.js</code>.</li><li>After editing <code>data.js</code>, click <i>Reset demo data</i> to reload seeds.</li><li>Run review cycles every two months; close each cycle before reward decisions.</li></ul></div>
-  <div class="card"><h3>Sources</h3><ul class="clean"><li>Mondelēz International: Executive team pages, 2026 proxy statement, press releases (COO Jan 2026, CFO Jun 2026)</li><li>Mondelēz AMEA management team page (Mondelez India)</li><li>US FDA FSMA; FSSAI (India) food safety rules</li><li>Mondelēz 10-K (Human Capital) and proxy statements (Annual Incentive Plan)</li><li>Comparably: Mondelēz North America employee feedback survey</li><li>Aguinis, H., <i>Performance Management</i> (textbook framework for PMS tools)</li><li>Doerr, J., <i>Measure What Matters</i> (OKRs)</li><li>Hofstede Insights: country comparison, India vs United States</li><li>Government of India: Labour Codes; POSH Act 2013; Maternity Benefit Act</li><li>U.S. EEOC guidance on performance appraisals and discrimination</li></ul></div>
+  <div class="card"><h3>Sources</h3><ul class="clean"><li><b><a href="https://claude.ai/artifact/3ksQEw5V9RncRDsKZKwQwr" target="_blank" rel="noopener" style="color:var(--g)">How Rewards Are Prepared from the Final Adjusted Rating</a></b> (methodology document for the Rewards tab)</li><li>Mondelēz International: Executive team pages, 2026 proxy statement, press releases (COO Jan 2026, CFO Jun 2026)</li><li>Mondelēz AMEA management team page (Mondelez India)</li><li>US FDA FSMA; FSSAI (India) food safety rules</li><li>Mondelēz 10-K (Human Capital) and proxy statements (Annual Incentive Plan)</li><li>Comparably: Mondelēz North America employee feedback survey</li><li>Aguinis, H., <i>Performance Management</i> (textbook framework for PMS tools)</li><li>Doerr, J., <i>Measure What Matters</i> (OKRs)</li><li>Hofstede Insights: country comparison, India vs United States</li><li>Government of India: Labour Codes; POSH Act 2013; Maternity Benefit Act</li><li>U.S. EEOC guidance on performance appraisals and discrimination</li></ul></div>
+  <div class="card"><h3>From rating to rewards</h3><p class="muted">Final Adjusted Rating = average of closed reviews' adjusted scores. Tiers: 5 (4.50–5.00), 4 (3.75–4.49), 3 (2.75–3.74), 2 (2.00–2.74), 1 (below 2.00). The tier, the compa-ratio band and the region set the merit increase; the tier sets the bonus multiplier and, for L4+, the stock-grant uplift. Kudos give points and spot bonuses only. All percentages and pay figures are an illustrative teaching model, not Mondelēz's actual pay grids.</p></div>
   <div class="card"><h3>Method note</h3><p class="muted">The controllable vs external split follows the attribution-error literature: raters often over-blame individuals for system factors (Deming). Verified external impact moves weight from outcomes to controllable behaviours instead of excusing results entirely.</p></div></div>`;
 }
 
@@ -607,6 +655,7 @@ function bind(a){
   a.querySelectorAll("[data-idp]").forEach(e=>e.onchange=()=>{r.idp[+e.dataset.idp][e.dataset.f]=e.dataset.f==="progress"?+e.value:e.value;render()});
   a.querySelectorAll("[data-delidp]").forEach(e=>e.onclick=()=>{r.idp.splice(+e.dataset.delidp,1);render()});
   const ai=a.querySelector("#addidp");if(ai)ai.onclick=()=>{r.idp.push({goal:"",action:"",by:"",status:"Planned",progress:0});render()};
+  a.querySelectorAll("[data-cp]").forEach(e=>e.onchange=()=>{const c=compOf(P(sel),r);c[e.dataset.cp]=e.dataset.cp==="grade"?e.value:+e.value;render()});
   a.querySelectorAll("[data-mn]").forEach(e=>e.onchange=()=>{r.mentor[e.dataset.mn]=e.value;save()});
   const ad=a.querySelector("#add");if(ad)ad.onclick=()=>{const name=prompt("Name (prefix 'Demo: ' if fictional)");if(!name)return;const title=prompt("Title")||"";
     const fam=prompt("Role family: "+Object.keys(S.families).join(", "),"sw");const reg=(prompt("Region: US or IN","US")||"US").toUpperCase();const mgr=prompt("Manager id (e.g. eng, sw, ceo)","ceo");
